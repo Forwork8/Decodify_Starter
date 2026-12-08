@@ -6,7 +6,7 @@ import type { Theme } from '@/types';
  * Cheap parallax backdrop: three layers of shapes at different scroll factors.
  * No textures, no assets. Swap in tile sprites if you want a richer look.
  */
-export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
+export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: number, location?: string): void {
   scene.cameras.main.setBackgroundColor(theme.sky);
 
   // Sun / moon, pinned to the camera.
@@ -34,6 +34,39 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
   near.fillStyle(theme.hillNear, 1);
   for (let x = 40; x < nearWidth + 200; x += 240) {
     near.fillEllipse(x, GAME.HEIGHT + 18, 420, 210);
+  }
+
+  // Mangrove silhouettes and roots along the fictional riverbank.
+  const trees = scene.add.graphics().setScrollFactor(0.35).setDepth(DEPTH.hills + 2);
+  trees.fillStyle(0x173e3b, 0.55);
+  for (let x = 100; x < widthPx * 0.35 + GAME.WIDTH; x += 230) {
+    trees.fillRect(x, GAME.HEIGHT - 145, 12, 110);
+    trees.fillEllipse(x + 6, GAME.HEIGHT - 150, 100, 65);
+    trees.fillEllipse(x - 28, GAME.HEIGHT - 135, 60, 44);
+    trees.lineStyle(4, 0x173e3b, 0.55);
+    trees.lineBetween(x + 5, GAME.HEIGHT - 50, x - 18, GAME.HEIGHT - 22);
+    trees.lineBetween(x + 5, GAME.HEIGHT - 50, x + 30, GAME.HEIGHT - 22);
+  }
+
+  // A quiet river band and short reflections sit behind the collision layer.
+  const river = scene.add.graphics().setScrollFactor(0.2).setDepth(DEPTH.hills + 3);
+  river.fillStyle(0x244e55, 0.55);
+  river.fillRect(0, GAME.HEIGHT - 68, widthPx * 0.2 + GAME.WIDTH, 68);
+  river.lineStyle(2, 0xe8b982, 0.3);
+  for (let x = 40; x < widthPx * 0.2 + GAME.WIDTH; x += 110) {
+    river.lineBetween(x, GAME.HEIGHT - 43, x + 42, GAME.HEIGHT - 43);
+    river.lineBetween(x + 30, GAME.HEIGHT - 24, x + 64, GAME.HEIGHT - 24);
+  }
+
+  // A small tea stall behind the bazaar: decorative, never a collision body.
+  if (location === '1-2') {
+    const stall = scene.add.graphics().setDepth(DEPTH.hills + 4);
+    stall.fillStyle(0x533a2d, 1); stall.fillRect(150, 341, 110, 105);
+    stall.fillStyle(0xd36b5a, 1); stall.fillTriangle(140, 344, 205, 306, 270, 344);
+    stall.fillStyle(0xf8e9cc, 1); stall.fillRect(166, 356, 77, 37);
+    stall.fillStyle(0x533a2d, 1); stall.fillRect(175, 365, 60, 19);
+    stall.fillStyle(0xe8b982, 1); stall.fillRect(182, 371, 10, 7); stall.fillRect(204, 371, 10, 7);
+    scene.add.text(205, 347, 'CHA', { fontFamily: GAME.MONO, fontSize: '10px', color: '#102a38', backgroundColor: '#e8b982', padding: { x: 4, y: 1 } }).setOrigin(0.5).setDepth(DEPTH.hills + 5);
   }
 
   const cloudWidth = widthPx * 0.1 + GAME.WIDTH;

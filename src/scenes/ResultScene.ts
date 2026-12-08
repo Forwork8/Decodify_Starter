@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
+import { TEX } from '@/core/textures';
 import { bus } from '@/core/EventBus';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
@@ -27,8 +28,20 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(DEPTH.background);
 
+    if (complete && !next) {
+      const art = this.add.graphics().setDepth(DEPTH.background + 1);
+      art.fillStyle(0x537e82, 0.55); art.fillRect(0, 330, GAME.WIDTH, 210);
+      art.lineStyle(2, 0xe8b982, 0.35);
+      for (let x = 40; x < GAME.WIDTH; x += 120) art.lineBetween(x, 368, x + 55, 368);
+      this.add.image(140, 320, TEX.ferry).setScale(1.4).setDepth(DEPTH.overlay);
+      this.add.image(820, 320, TEX.ferry).setScale(1.4).setFlipX(true).setDepth(DEPTH.overlay);
+      this.add.text(GAME.WIDTH / 2, 72, 'SHESH FERI  •  JOURNEY COMPLETE', {
+        fontFamily: GAME.MONO, fontSize: '13px', color: '#e8b982',
+      }).setOrigin(0.5).setDepth(DEPTH.overlay);
+    }
+
     this.add
-      .text(GAME.WIDTH / 2, 118, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
+      .text(GAME.WIDTH / 2, 118, complete ? (next ? 'LEVEL COMPLETE' : 'LAST FERRY CAUGHT!') : 'GAME OVER', {
         fontFamily: GAME.FONT,
         fontSize: '54px',
         fontStyle: 'bold',
@@ -40,7 +53,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay);
 
     this.add
-      .text(GAME.WIDTH / 2, 172, level?.name ?? data.levelId, {
+      .text(GAME.WIDTH / 2, 172, complete && !next ? 'Ferry-o dhorsen, deadline-o dhorsen!' : (level?.name ?? data.levelId), {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',

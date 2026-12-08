@@ -10,6 +10,7 @@ const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
 const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
 const DOWN_KEYS = ['ArrowDown', 'KeyS'];
 const JUMP_KEYS = ['Space', 'KeyZ', 'KeyW', 'ArrowUp'];
+const SPRINT_KEYS = ['ShiftLeft', 'ShiftRight'];
 
 const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS]);
 
@@ -26,6 +27,11 @@ class InputManager {
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
+    // Shift is tracked but never preventDefault'd — browser shortcuts keep working.
+    if (SPRINT_KEYS.includes(event.code)) {
+      if (!event.repeat) this.held.add(event.code);
+      return;
+    }
     if (CAPTURED.has(event.code)) {
       event.preventDefault();
       if (event.repeat) return;
@@ -35,6 +41,7 @@ class InputManager {
   };
 
   private onKeyUp = (event: KeyboardEvent): void => {
+    this.held.delete(event.code);
     if (CAPTURED.has(event.code)) {
       event.preventDefault();
       this.held.delete(event.code);
@@ -57,6 +64,11 @@ class InputManager {
 
   get down(): boolean {
     return this.touch.action || DOWN_KEYS.some((k) => this.held.has(k));
+  }
+
+  /** True while SHIFT is held — sprint. */
+  get sprint(): boolean {
+    return SPRINT_KEYS.some((k) => this.held.has(k));
   }
 
   /** True while a jump button is held — used for variable jump height. */

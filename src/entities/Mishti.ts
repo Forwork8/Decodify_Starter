@@ -64,6 +64,8 @@ export class Mishti extends Phaser.Physics.Arcade.Sprite {
     if (firstTime) {
       voice('voice-mishti', 0.8);
       bus.emit('toast', { text: 'misc.mishti-found' });
+      // Didi's short cry first, then the souvenir narration.
+      this.scene.time.delayedCall(1700, () => voice('voice-mishti-found', 0.7));
     }
     bus.emit('mishti:collected', { id: this.souvenirId, first: firstTime });
     this.scene.tweens.killTweensOf(this);

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import { TEX } from '@/core/textures';
-import { npcLines } from '@/systems/Locale';
+import { voice } from '@/core/audio';
+import { npcLines, npcName, npcVoiceFor } from '@/systems/Locale';
 import type { GameScene } from '@/scenes/GameScene';
 
 export interface NpcOptions {
@@ -42,7 +43,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     scene.groups.npcs.add(this);
 
     this.label = scene.add
-      .text(x, y + 19, this.npcName, {
+      .text(x, y + 19, npcName(this.npcName), {
         fontFamily: GAME.FONT,
         fontSize: '11px',
         color: '#dbe7ff',
@@ -81,9 +82,14 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     this.nextTalkAt = time + 3600;
 
     const lines = this.dialogue;
-    const line = lines[this.lineIndex % lines.length];
+    const index = this.lineIndex % lines.length;
+    const line = lines[index];
     this.lineIndex += 1;
     this.showBubble(line);
+
+    // Curated lines speak in Bangla (level-JSON fallbacks stay silent).
+    const voiceKey = npcVoiceFor(this.npcName, index);
+    if (voiceKey) voice(voiceKey, 0.75);
   }
 
   private showBubble(line: string): void {

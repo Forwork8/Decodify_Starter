@@ -35,6 +35,13 @@ export const TUNING = {
   /** How early a jump press is remembered before landing, ms. */
   jumpBufferMs: 130,
 
+  /** Air jumps allowed between touches of the ground. 1 = double jump. */
+  airJumps: 1,
+  /** Upward speed of an air (double) jump — slightly softer than ground. */
+  airJumpVelocity: 540,
+  /** Speed multiplier while SHIFT is held. */
+  sprintMult: 1.45,
+
   /** Upward speed after stomping an enemy, px/s. */
   stompBounce: 430,
   /** Upward speed from a spring, px/s. */
@@ -76,6 +83,9 @@ export const TUNING_META: Record<TuningKey, TuningMeta> = {
   },
   jumpCut: { label: 'jump cut', step: 0.05, min: 0.1, max: 1 },
   coyoteMs: { label: 'coyote time (ms)', step: 10, min: 0, max: 300 },
+  airJumps: { label: 'air jumps (double)', step: 1, min: 0, max: 3 },
+  airJumpVelocity: { label: 'air jump power', step: 10, min: 200, max: 900 },
+  sprintMult: { label: 'sprint multiplier', step: 0.05, min: 1, max: 2.5 },
   jumpBufferMs: { label: 'jump buffer (ms)', step: 10, min: 0, max: 300 },
   stompBounce: { label: 'stomp bounce', step: 10, min: 0, max: 900 },
   springVelocity: { label: 'spring power', step: 20, min: 0, max: 1800 },

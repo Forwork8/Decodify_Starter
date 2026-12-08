@@ -30,8 +30,8 @@ export const STRINGS: Record<string, Entry> = {
   'title.sound': { bn: 'শব্দ', en: 'SOUND' },
   'title.lang': { bn: 'বাংলা / EN', en: 'EN / বাংলা' },
   'title.controls': {
-    bn: 'A/D বা ← → চলা · SPACE লাফ · ↓/S ফেরি ডাকা · ESC পজ',
-    en: 'A/D or ← → move · SPACE jump · ↓/S call ferry · ESC pause',
+    bn: 'A/D বা ← → চলা · SHIFT দৌড় · SPACE লাফ (ডাবল জাম্প আছে!) · ↓/S ফেরি ডাকা · ESC পজ',
+    en: 'A/D or ← → move · SHIFT sprint · SPACE jump (double!) · ↓/S call ferry · ESC pause',
   },
   'title.reset': { bn: 'R দুবার: সেভ মুছবে', en: 'R twice: erase progress' },
   'title.advanced': { bn: 'উন্নত (~ টিউনিং)', en: 'Advanced (~ tuning)' },
@@ -315,4 +315,32 @@ export function npcLines(name: string, fallback: string[]): string[] {
   if (!pool) return fallback;
   const localized = pool.map((key) => t(key));
   return localized.length > 0 ? [...localized, ...fallback.slice(0, 1)] : fallback;
+}
+
+/** Voice assets aligned with the curated pool above (fallback lines stay silent). */
+const NPC_VOICES: Record<string, string[]> = {
+  'Mishti Didi': ['voice-didi-1', 'voice-didi-2'],
+  'Cha Mama': ['voice-cha-1', 'voice-cha-2'],
+  'Majhi Mama': ['voice-majhi-1', 'voice-majhi-2', 'voice-majhi-3'],
+  'Ferry Dada': ['voice-majhi-1', 'voice-majhi-2'],
+  Ma: ['voice-ma-1', 'voice-ma-2'],
+};
+
+/** Voice asset for curated NPC line `poolIndex`, or undefined for fallbacks. */
+export function npcVoiceFor(name: string, poolIndex: number): string | undefined {
+  return NPC_VOICES[name]?.[poolIndex];
+}
+
+/** NPC label in the current language — English names from level JSON localize to Bangla. */
+const NPC_NAMES: Record<string, Entry> = {
+  'Mishti Didi': { bn: 'মিষ্টি দিদি', en: 'Mishti Didi' },
+  'Cha Mama': { bn: 'চা মামা', en: 'Cha Mama' },
+  'Majhi Mama': { bn: 'মাঝি মামা', en: 'Majhi Mama' },
+  'Ferry Dada': { bn: 'ফেরি দাদা', en: 'Ferry Dada' },
+  Ma: { bn: 'মা', en: 'Ma' },
+};
+
+/** Localized display name for an NPC (falls back to the raw level JSON name). */
+export function npcName(name: string): string {
+  return NPC_NAMES[name] ? NPC_NAMES[name][current] : name;
 }

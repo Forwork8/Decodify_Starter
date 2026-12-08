@@ -40,6 +40,9 @@ interface GameSceneData {
   levelId?: string;
 }
 
+/** The opening narration plays once per session, at the start of 1-1. */
+let hookNarrated = false;
+
 /**
  * The level scene: builds the world, owns the player, and resolves every
  * interaction (collect, stomp, hurt, bounce, finish).
@@ -137,6 +140,12 @@ export class GameScene extends Phaser.Scene {
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
     this.player = createPlayer(this, spawn.x, spawn.y);
+
+    // Opening narration: the mission briefing, once per session on 1-1.
+    if (def.id === '1-1' && !hookNarrated) {
+      hookNarrated = true;
+      this.time.delayedCall(700, () => voice('voice-hook', 0.85));
+    }
 
     this.setupCamera();
     this.setupCollisions();

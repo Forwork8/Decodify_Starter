@@ -17,11 +17,13 @@ export const PLAYER_ANIM = {
 /**
  * The reference character controller.
  *
- * The feel comes from four things working together:
+ * The feel comes from six things working together:
  *   1. acceleration toward a target speed (not instant velocity)
  *   2. a variable-height jump (release early to cut the jump)
  *   3. coyote time (jump shortly after leaving a ledge)
  *   4. a jump buffer (press slightly before landing)
+ *   5. a double jump in the air (TUNING.airJumps)
+ *   6. SHIFT sprint (TUNING.sprintMult)
  *
  * All numbers live in src/config/physics.ts and are live-editable with `~`.
  *
@@ -36,6 +38,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   private coyote = 0;
   private buffer = 0;
+  private airJumpsLeft = 0;
   private jumpCutDone = true;
   private invulnUntil = 0;
   private facing = 1;
@@ -74,12 +77,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // --- coyote time + jump buffer -------------------------------------
     this.coyote = onGround ? TUNING.coyoteMs : Math.max(0, this.coyote - delta);
+    // Touching the ground refills the double jump.
+    if (onGround) this.airJumpsLeft = TUNING.airJumps;
     if (input.consumeJump()) this.buffer = TUNING.jumpBufferMs;
     else this.buffer = Math.max(0, this.buffer - delta);
 
-    // --- horizontal movement -------------------------------------------
+    // --- horizontal movement (+ SHIFT sprint) ---------------------------
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const target = dir * TUNING.maxRun;
+    const sprint = input.sprint && dir !== 0 ? TUNING.sprintMult : 1;
+    const target = dir * TUNING.maxRun * sprint;
     const accel = onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel;
     this.body.setVelocityX(approach(this.body.velocity.x, target, accel * dt));
 
@@ -89,8 +95,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     // --- jump ------------------------------------------------------------
-    // A grounded jump wins. If there is no coyote time left, the subclass gets
-    // a chance to spend the press on an air jump instead.
+    // A grounded jump wins. No coyote time left? The press is spent on an
+    // air (double) jump instead.
     if (this.buffer > 0) {
       if (this.coyote > 0) {
         this.body.setVelocityY(-TUNING.jumpVelocity);
@@ -131,14 +137,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Extension hook for extra air jumps.
-   *
-   * The default does nothing. Override it in a `Player` subclass, apply your
-   * own upward velocity, and return `true` when you have handled the press.
-   * See docs/CHALLENGES.md, challenge 8.
+   * Air jump: spends one of the double jumps (see TUNING.airJumps).
+   * Subclasses may override for their own abilities.
    */
   protected tryAirJump(): boolean {
-    return false;
+    if (this.airJumpsLeft <= 0) return false;
+    this.airJumpsLeft -= 1;
+    this.body.setVelocityY(-TUNING.airJumpVelocity);
+    cue('jump');
+    return true;
   }
 
   springBounce(): void {

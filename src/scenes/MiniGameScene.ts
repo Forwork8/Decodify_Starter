@@ -236,8 +236,10 @@ export class MiniGameScene extends Phaser.Scene {
   }
 
   private showQuote(round: number): void {
-    const key = `mg.quote-${Math.min(3, round)}`;
+    const n = Math.min(3, round);
+    const key = `mg.quote-${n}`;
     this.quoteLabel.setText(t(key));
+    voice(`voice-quote-${n}`, 0.75);
   }
 
   private refreshRound(): void {
@@ -319,10 +321,11 @@ export class MiniGameScene extends Phaser.Scene {
 
     if (won) {
       sfx('sfx-victory');
-      voice('voice-complete');
+      voice('voice-mg-win');
       if (firstTime) this.time.delayedCall(400, () => sfx('sfx-homecoming'));
     } else {
       sfx('sfx-gameover');
+      voice('voice-mg-lose', 0.85);
     }
 
     const cx = GAME.WIDTH / 2;

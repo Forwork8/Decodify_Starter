@@ -92,7 +92,10 @@ export const SFX: Array<{ key: string; path: string }> = [
   'sfx-ui-click',
 ].map((key) => ({ key, path: `audio/${key}.ogg` }));
 
-/** Synthetic Bengali voice lines. Always subtitled when played. */
+/**
+ * Bengali voice lines (espeak-ng, per-character voices). Every line is
+ * subtitled by the UI element that triggers it. See scripts/generate_voices.sh.
+ */
 export const VOICES: Array<{ key: string; path: string }> = [
   { key: 'voice-ferry-leaving', path: 'audio/voice-ferry-leaving.ogg' },
   { key: 'voice-oops', path: 'audio/voice-oops.ogg' },
@@ -101,6 +104,39 @@ export const VOICES: Array<{ key: string; path: string }> = [
   { key: 'voice-complete', path: 'audio/voice-complete.ogg' },
   { key: 'voice-home', path: 'audio/voice-home.ogg' },
   { key: 'voice-ferry-missed', path: 'audio/voice-ferry-missed.ogg' },
+  // contextual humor variants
+  { key: 'voice-missed-ferry-2', path: 'audio/voice-missed-ferry-2.ogg' },
+  { key: 'voice-missed-ferry-3', path: 'audio/voice-missed-ferry-3.ogg' },
+  { key: 'voice-splash-1', path: 'audio/voice-splash-1.ogg' },
+  { key: 'voice-splash-2', path: 'audio/voice-splash-2.ogg' },
+  { key: 'voice-death-1', path: 'audio/voice-death-1.ogg' },
+  { key: 'voice-death-2', path: 'audio/voice-death-2.ogg' },
+  { key: 'voice-death-3', path: 'audio/voice-death-3.ogg' },
+  { key: 'voice-coins', path: 'audio/voice-coins.ogg' },
+  { key: 'voice-big-jump', path: 'audio/voice-big-jump.ogg' },
+  { key: 'voice-first-crossing', path: 'audio/voice-first-crossing.ogg' },
+  { key: 'voice-pro-player', path: 'audio/voice-pro-player.ogg' },
+  { key: 'voice-mishti-milestone', path: 'audio/voice-mishti-milestone.ogg' },
+  { key: 'voice-spring-tea', path: 'audio/voice-spring-tea.ogg' },
+  // NPC dialogue pools
+  { key: 'voice-didi-1', path: 'audio/voice-didi-1.ogg' },
+  { key: 'voice-didi-2', path: 'audio/voice-didi-2.ogg' },
+  { key: 'voice-cha-1', path: 'audio/voice-cha-1.ogg' },
+  { key: 'voice-cha-2', path: 'audio/voice-cha-2.ogg' },
+  { key: 'voice-majhi-1', path: 'audio/voice-majhi-1.ogg' },
+  { key: 'voice-majhi-2', path: 'audio/voice-majhi-2.ogg' },
+  { key: 'voice-majhi-3', path: 'audio/voice-majhi-3.ogg' },
+  { key: 'voice-ma-1', path: 'audio/voice-ma-1.ogg' },
+  { key: 'voice-ma-2', path: 'audio/voice-ma-2.ogg' },
+  // Cha Challenge minigame
+  { key: 'voice-quote-1', path: 'audio/voice-quote-1.ogg' },
+  { key: 'voice-quote-2', path: 'audio/voice-quote-2.ogg' },
+  { key: 'voice-quote-3', path: 'audio/voice-quote-3.ogg' },
+  { key: 'voice-mg-win', path: 'audio/voice-mg-win.ogg' },
+  { key: 'voice-mg-lose', path: 'audio/voice-mg-lose.ogg' },
+  // narration
+  { key: 'voice-hook', path: 'audio/voice-hook.ogg' },
+  { key: 'voice-mishti-found', path: 'audio/voice-mishti-found.ogg' },
 ];
 
 export const ALL_AUDIO = [...MUSIC, ...SFX, ...VOICES];

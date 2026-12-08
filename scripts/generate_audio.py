@@ -10,7 +10,8 @@ film track is reproduced.
     python3 scripts/generate_audio.py            (writes .wav files)
     ffmpeg is then used to encode compact .ogg copies
 
-Voices (voice-*.ogg) are generated separately with the z-ai TTS CLI.
+Voices (voice-*.ogg) are generated separately with espeak-ng Bengali
+phonemes — see scripts/generate_voices.sh.
 """
 
 import numpy as np

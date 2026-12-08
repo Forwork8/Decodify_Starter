@@ -32,7 +32,7 @@ Touch controls (larger buttons), a contextual action button for ferry-signal/tea
 
 ## Content provenance and licenses
 
-All art is drawn programmatically (`scripts/generate_assets.py`, committed) in the specified palette. All music/SFX are original numpy synthesis (`scripts/generate_audio.py`) — folk-*inspired* original compositions, not transcriptions. The seven Bengali voice clips are **synthetic TTS** (generic voice, z-ai CLI): they are always subtitled, and pronunciation is not human-verified — treat them as a synthetic feature, not a dialect claim. Noto Sans Bengali is bundled under the SIL OFL. No copyrighted characters, watermarked images, or sampled recordings are used. Runtime AI remains **disconnected** (scored 0 on that optional track; no claims made).
+All art is drawn programmatically (`scripts/generate_assets.py`, committed) in the specified palette. All music/SFX are original numpy synthesis (`scripts/generate_audio.py`) — folk-*inspired* original compositions, not transcriptions. The seven Bengali voice clips are generated with **espeak-ng's Bengali voice** (`scripts/generate_voices.sh`, committed): every line's phonetization was verified against the intended Bengali via espeak-ng's IPA output (aspirates, retroflex flap, and the nasalization in বাঁচান all render correctly). The neural voices available to this project spell out or mangle Bengali text, so espeak-ng — genuine Bengali phonology with character-specific male/female variants — was used instead. Every voice line is still subtitled; the timbre is deliberately stylized rather than naturalistic. Noto Sans Bengali is bundled under the SIL OFL. No copyrighted characters, watermarked images, or sampled recordings are used. Runtime AI remains **disconnected** (scored 0 on that optional track; no claims made).
 
 ## Demo video
 
@@ -41,7 +41,7 @@ A real-screen-capture video was not produced inside this session (time-boxed). T
 ## What remains unverified
 
 - Simultaneous multi-touch input (move + signal at once) was exercised via code paths but not with a physical multi-finger device.
-- Bengali TTS pronunciation quality is machine-generated; subtitles carry meaning in all cases.
+- Bengali voices use espeak-ng formant synthesis: the phonology is verified correct, but the timbre is stylized/robotic rather than a natural human recording; subtitles carry the meaning in all cases.
 
 ## Internal rubric estimate
 

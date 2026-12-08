@@ -3,8 +3,9 @@
  *
  * Images are produced by scripts/generate_assets.py (original pixel art,
  * drawn programmatically — see docs/ASSETS.md). Audio comes from
- * scripts/generate_audio.py plus z-ai TTS voice clips (synthetic, generic
- * voice — pronunciation is not human-verified; every voice line is subtitled).
+ * scripts/generate_audio.py, and the Bengali voice lines come from
+ * scripts/generate_voices.sh (espeak-ng Bengali phonemes, per-character
+ * voices; every voice line is also subtitled).
  */
 
 export const ART = {

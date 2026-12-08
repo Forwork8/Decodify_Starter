@@ -69,6 +69,7 @@ export class GameScene extends Phaser.Scene {
   private actionWasDown = false;
   private chaNpc?: Npc;
   private ferry?: JowarFerry;
+  private chaGreeted = false;
 
   constructor() {
     super(SCENES.GAME);
@@ -92,6 +93,7 @@ export class GameScene extends Phaser.Scene {
     this.actionContext = 'none';
     this.chaNpc = undefined;
     this.ferry = undefined;
+    this.chaGreeted = false;
     this.reactions.reset();
     gameState.startLevel(def.id);
     input.clearTransient();
@@ -438,6 +440,11 @@ export class GameScene extends Phaser.Scene {
     if (next !== this.actionContext) {
       this.actionContext = next;
       bus.emit('action:context', { kind: next });
+      // Cha Mama greets the player once per visit to his stall.
+      if (next === 'tea' && !this.chaGreeted) {
+        this.chaGreeted = true;
+        voice('voice-cha-greet', 0.85);
+      }
     }
 
     const actionDown = input.down;

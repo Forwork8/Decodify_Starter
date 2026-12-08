@@ -8,6 +8,7 @@ import { BootScene, PreloadScene, TitleScene } from '@/scenes/BootScene';
 import { GameScene } from '@/scenes/GameScene';
 import { HudScene } from '@/scenes/HudScene';
 import { LevelSelectScene } from '@/scenes/LevelSelectScene';
+import { MiniGameScene } from '@/scenes/MiniGameScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
 
@@ -40,6 +41,7 @@ const config: Phaser.Types.Core.GameConfig = {
     HudScene,
     PauseScene,
     ResultScene,
+    MiniGameScene,
   ],
 };
 

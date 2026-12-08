@@ -77,6 +77,16 @@ export interface GameEvents {
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
   'tuning:changed': { key: string; value: number };
+  /** A mishti box was picked up. `first` is false on replays of an earned id. */
+  'mishti:collected': { id: string; first: boolean };
+  /** The ferry left the dock while the player stood on the bank. */
+  'ferry:missed': { levelId: string };
+  /** The player boarded the ferry; `perfect` = jumped on during last call. */
+  'ferry:boarded': { perfect: boolean };
+  /** The ferry finished a full crossing with the player riding it. */
+  'ferry:crossed': { levelId: string; first: boolean };
+  /** Context for the mobile action button (signal / tea / none). */
+  'action:context': { kind: 'none' | 'signal' | 'tea' };
 }
 
 /** Result handed to the ResultScene. */

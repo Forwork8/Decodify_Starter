@@ -1,22 +1,15 @@
-/** Short synthesized cues: no downloaded assets, and failure never blocks play. */
-let context: AudioContext | undefined;
-let muted = false;
-export function soundEnabled(): boolean { return !muted; }
-export function toggleSound(): boolean { muted = !muted; return !muted; }
-export function cue(kind: 'coin' | 'jump' | 'hurt' | 'complete' | 'land' | 'ferry' | 'dock'): void {
-  if (muted || typeof window === 'undefined') return;
-  try {
-    context ??= new AudioContext();
-    if (context.state !== 'running') void context.resume().catch(() => {});
-    const osc = context.createOscillator();
-    const gain = context.createGain();
-    const now = context.currentTime;
-    const freq = { coin: 760, jump: 410, hurt: 180, complete: 620, land: 150, ferry: 230, dock: 520 }[kind];
-    osc.type = kind === 'hurt' || kind === 'land' ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * (kind === 'hurt' ? 0.55 : 1.45), now + 0.12);
-    gain.gain.setValueAtTime(kind === 'land' ? 0.018 : 0.045, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-    osc.connect(gain); gain.connect(context.destination); osc.start(now); osc.stop(now + 0.17);
-  } catch { /* Audio is optional; gameplay remains available. */ }
+/**
+ * Back-compat shim over the richer audio engine in `src/core/audio.ts`.
+ * Existing call sites (`cue`, `toggleSound`, `soundEnabled`) keep working; new
+ * code should use `sfx` / `playMusic` / `voice` from the audio module.
+ */
+export { cue } from '@/core/audio';
+import { isMuted, toggleMute } from '@/core/audio';
+
+export function soundEnabled(): boolean {
+  return !isMuted();
+}
+
+export function toggleSound(): boolean {
+  return toggleMute();
 }

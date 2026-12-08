@@ -38,8 +38,9 @@ describe('release state', () => {
       setItem: () => {},
       removeItem: () => {},
     });
+    // A v1 save migrates to the v2 schema: records preserved, souvenirs start empty.
     expect(save.snapshot).toEqual({
-      version: 1, unlocked: ['1-1', '1-2'], best: { '1-1': { coins: 2, score: 20 } },
+      version: 2, unlocked: ['1-1', '1-2'], best: { '1-1': { coins: 2, score: 20 } }, souvenirs: [],
     });
   });
 });

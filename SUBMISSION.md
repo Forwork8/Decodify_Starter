@@ -2,11 +2,11 @@
 
 ## Project summary
 
-Decodify follows a student hurrying toward the last ferry through a fictional landscape inspired by Khulna. Four compact platforming stages travel from village paths and a bazaar to the Rupsha crossing and a final escape. Players jump hazards, collect coins, meet chatty locals, and time their boarding of the Jowar Ferry. The ferry waits at each dock, warns before departure, carries its passenger across, and returns for another attempt. Procedural river and mangrove scenery, a tea stall, Banglish dialogue, and synthesized sound cues give the journey a local character. The game runs entirely without an AI service or network connection.
+Decodify follows a student hurrying toward the last ferry through a fictional landscape inspired by Khulna. Four compact platforming stages travel from village paths and a bazaar to the Rupsha crossing and a final escape. Players jump hazards, collect coins, meet chatty locals, and walk aboard the Jowar Ferry — its deck is level with the ghat. The ferry waits at each dock, warns before departure with a bell and a voice line, carries its passenger across, and returns for another attempt. The game is Bengali-first (English toggle available): layered pixel-art parallax backdrops in a fixed palette, six folk-inspired music loops, 22 synthesized sound effects, seven subtitled Bengali voice lines, an optional Mishti Journey collectible run with souvenir stamps, and an optional Cha Challenge timing mini-game at Cha Mama's stall. All art and audio are generated from code. The game runs entirely without an AI service or network connection.
 
 ## Original gameplay innovation
 
-The Jowar Ferry turns a moving platform into a timed crossing. An on-boat countdown shows when to board, and coral signals departure. Press Down or S at the opposite bank to signal for an earlier return. Optional boardwalks trade extra jumps for coins. It waits at both banks and returns, so a missed departure is recoverable. The original two river stages introduce and repeat the crossing.
+The Jowar Ferry turns a moving platform into a timed crossing. Dock lamps (gold = boarding, coral = last call) plus the on-board countdown, a warning bell with a Bengali voice line, and departure/arrival horns make every state readable without color alone. The deck is level with the ghat, so boarding is a walk — desktop holds Down/S, mobile uses the contextual bell button; the same button rings for an earlier return at the far bank. Missing the ferry is always recoverable. Perfect boarding during last call awards a one-time bonus. The optional Mishti Journey collectibles use stable ids so retries can never duplicate rewards, and the Cha Challenge mini-game grants a one-time Cha Master stamp.
 
 ## Five slides
 

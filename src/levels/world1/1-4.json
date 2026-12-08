@@ -37,13 +37,13 @@
     {
       "type": "ferry.jowar",
       "x": 12,
-      "y": 14,
+      "y": 14.78,
       "dx": 8
     },
     {
       "type": "ferry.jowar",
       "x": 35,
-      "y": 14,
+      "y": 14.78,
       "dx": 9
     },
     {
@@ -149,6 +149,32 @@
       "type": "coin",
       "x": 58,
       "y": 11
+    },
+    {
+      "type": "mishti",
+      "x": 24,
+      "y": 11,
+      "souvenirId": "1-4-a"
+    },
+    {
+      "type": "mishti",
+      "x": 57,
+      "y": 11,
+      "souvenirId": "1-4-b"
+    },
+    {
+      "type": "deco.home",
+      "x": 62,
+      "y": 13.5
+    },
+    {
+      "type": "npc.keeper",
+      "x": 63,
+      "y": 14,
+      "name": "Ma",
+      "lines": [
+        "You made it! And the mishti survived too!"
+      ]
     }
   ]
 }

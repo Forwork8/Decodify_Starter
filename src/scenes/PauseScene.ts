@@ -2,10 +2,13 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { Button } from '@/ui/Button';
 import { input } from '@/systems/InputManager';
+import { isMuted, toggleMute } from '@/core/audio';
+import { t } from '@/systems/Locale';
 
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
   private levelId = '1-1';
+  private soundButton?: Button;
 
   constructor() {
     super(SCENES.PAUSE);
@@ -22,7 +25,7 @@ export class PauseScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay - 1);
 
     this.add
-      .text(GAME.WIDTH / 2, 132, 'PAUSED', {
+      .text(GAME.WIDTH / 2, 122, t('pause.title'), {
         fontFamily: GAME.FONT,
         fontSize: '52px',
         fontStyle: 'bold',
@@ -33,15 +36,21 @@ export class PauseScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
 
-    new Button(this, GAME.WIDTH / 2, 232, 'Resume', {
+    new Button(this, GAME.WIDTH / 2, 216, t('pause.resume'), {
       primary: true,
       onClick: () => this.resume(),
     });
-    new Button(this, GAME.WIDTH / 2, 292, 'Restart level', { onClick: () => this.restart() });
-    new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
+    new Button(this, GAME.WIDTH / 2, 274, t('pause.restart'), { onClick: () => this.restart() });
+    new Button(this, GAME.WIDTH / 2, 332, t('pause.quit'), { onClick: () => this.quit() });
+    this.soundButton = new Button(this, GAME.WIDTH / 2, 390, this.soundLabel(), {
+      onClick: () => {
+        toggleMute();
+        this.soundButton?.setText(this.soundLabel());
+      },
+    });
 
     this.add
-      .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
+      .text(GAME.WIDTH / 2, 452, 'ESC / P  resume      R  restart      Q  quit', {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#c9d6e8',
@@ -53,6 +62,14 @@ export class PauseScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-P', () => this.resume());
     this.input.keyboard?.on('keydown-R', () => this.restart());
     this.input.keyboard?.on('keydown-Q', () => this.quit());
+    this.input.keyboard?.on('keydown-M', () => {
+      toggleMute();
+      this.soundButton?.setText(this.soundLabel());
+    });
+  }
+
+  private soundLabel(): string {
+    return `${t('pause.sound')}  ${isMuted() ? '✕' : '♪'}`;
   }
 
   private resume(): void {

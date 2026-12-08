@@ -8,8 +8,9 @@ export const GAME = {
   TILE_SIZE: 32,
   /** Physics steps per second. */
   FPS: 60,
-  FONT: '"Trebuchet MS", system-ui, sans-serif',
-  MONO: 'ui-monospace, "Cascadia Mono", Menlo, monospace',
+  /** Bengali-first font stack: Noto Sans Bengali is bundled in public/fonts. */
+  FONT: '"Noto Sans Bengali", "Trebuchet MS", system-ui, sans-serif',
+  MONO: '"Noto Sans Bengali", ui-monospace, "Cascadia Mono", Menlo, monospace',
 } as const;
 
 /** Draw order. Higher numbers render on top. */
@@ -39,6 +40,7 @@ export const SCENES = {
   HUD: 'Hud',
   PAUSE: 'Pause',
   RESULT: 'Result',
+  MINIGAME: 'MiniGame',
 } as const;
 
 export const SAVE_KEY = 'decodify.save.v1';

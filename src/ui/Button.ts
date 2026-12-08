@@ -55,4 +55,13 @@ export class Button extends Phaser.GameObjects.Container {
     this.bg.setFillStyle(selected ? this.hover : this.normal);
     this.bg.setStrokeStyle(selected ? 3 : 2, 0xffffff, selected ? 0.55 : 0.18);
   }
+
+  /** The label text object, so callers can restyle or update it in place. */
+  getLabel(): Phaser.GameObjects.Text {
+    return this.labelText;
+  }
+
+  setText(label: string): void {
+    this.labelText.setText(label);
+  }
 }

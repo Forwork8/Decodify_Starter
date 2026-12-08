@@ -1,7 +1,9 @@
 import { registerEntity } from '@/core/Registry';
+import { ART } from '@/core/assets';
 import { Coin } from '@/entities/Coin';
 import { JowarFerry } from '@/entities/JowarFerry';
 import { Goal } from '@/entities/Goal';
+import { Mishti } from '@/entities/Mishti';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
@@ -13,8 +15,6 @@ import { Walker } from '@/entities/enemies/Walker';
  *
  * Every object in a level JSON is created by a factory registered below.
  * `"type": "coin"` in JSON -> the coin factory -> `new Coin(...)`.
- *
- * The built-ins are registered first. Add your own in the PARTICIPANT ZONE.
  *
  * The factory receives pixel coordinates (the level loader has already
  * converted the tile position for you).
@@ -38,51 +38,40 @@ registerEntity('platform.moving', (scene, spec) => {
   });
 });
 
+/** Human faces of the Khulna adventure, matched by NPC name. */
+const NPC_TEXTURES: Record<string, string> = {
+  'Mishti Didi': ART.npcDidi,
+  'Cha Mama': ART.npcCha,
+  'Majhi Mama': ART.npcMajhi,
+  'Ferry Dada': ART.npcMajhi,
+  Ma: ART.npcMa,
+};
+
 registerEntity('npc.keeper', (scene, spec) => {
+  const name = String(spec.name ?? 'Keeper');
   return new Npc(scene, spec.x, spec.y, {
-    name: String(spec.name ?? 'Keeper'),
+    name,
     lines: Array.isArray(spec.lines) ? spec.lines.map(String) : [],
-    // Optional: `"texture": "npc-smith"` in level JSON after preloading
-    // `assets/npc-smith.png`. See docs/CHARACTERS.md.
-    texture: typeof spec.texture === 'string' ? spec.texture : undefined,
+    texture: typeof spec.texture === 'string' ? spec.texture : NPC_TEXTURES[name],
   });
 });
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
 
-// TODO(workshop): register your NPC here (challenge 1).
-// TODO(workshop): register your enemy here (challenge 2).
-// TODO(workshop): register your collectible here (challenge 6).
-//
-// One line each. The walkthroughs are in docs/CHALLENGES.md.
-//
-// Pattern:
-//   import { MyThing } from '@/entities/MyThing';
-//   registerEntity('my.thing', (scene, spec) => new MyThing(scene, spec.x, spec.y));
-
 /**
- * A second NPC type. Copy this pattern for your own characters.
- *
- *   import { Npc } from '@/entities/Npc';
- *
- *   registerEntity('npc.smith', (scene, spec) =>
- *     new Npc(scene, spec.x, spec.y, {
- *       name: 'Smith',
- *       lines: ['I fix things.', 'Mostly things I broke.'],
- *     }),
- *   );
- *
- * Then in any level JSON:
- *
- *   { "type": "npc.smith", "x": 12, "y": 13 }
+ * Mishti Journey: an optional box of sweets with a stable souvenir id
+ * ("1-1-a", "cha-master"). Already-earned ids never respawn, so retries
+ * cannot duplicate rewards, and the campaign never requires them.
  */
+registerEntity('mishti', (scene, spec) => {
+  const id = typeof spec.souvenirId === 'string' ? spec.souvenirId : 'mishti';
+  return new Mishti(scene, spec.x, spec.y, id);
+});
 
-/**
- * Your first enemy. Copy `Walker` (src/entities/enemies/Walker.ts) to a new
- * file, change how it moves, then register it here.
- *
- *   import { MySlime } from '@/entities/enemies/MySlime';
- *   registerEntity('enemy.slime', (scene, spec) => new MySlime(scene, spec.x, spec.y));
- */
+/** Decorative warm home near the 1-4 goal: painted, never a collision body. */
+registerEntity('deco.home', (scene, spec) => {
+  const sprite = scene.add.image(spec.x, spec.y, ART.home).setDepth(-40);
+  return sprite;
+});
 
 // Nothing else needed: importing this file runs the registrations.

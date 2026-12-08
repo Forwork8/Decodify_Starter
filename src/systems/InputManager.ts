@@ -16,7 +16,7 @@ const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEY
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
-  private touch = { left: false, right: false, jump: false };
+  private touch = { left: false, right: false, jump: false, action: false };
 
   constructor() {
     if (typeof window === 'undefined') return;
@@ -44,7 +44,7 @@ class InputManager {
   private onBlur = (): void => {
     this.held.clear();
     this.clearTransient();
-    this.touch.left = this.touch.right = this.touch.jump = false;
+    this.touch.left = this.touch.right = this.touch.jump = this.touch.action = false;
   };
 
   get left(): boolean {
@@ -56,7 +56,7 @@ class InputManager {
   }
 
   get down(): boolean {
-    return DOWN_KEYS.some((k) => this.held.has(k));
+    return this.touch.action || DOWN_KEYS.some((k) => this.held.has(k));
   }
 
   /** True while a jump button is held — used for variable jump height. */
@@ -75,15 +75,19 @@ class InputManager {
   }
 
   /** Called by on-screen touch buttons. */
-  setTouch(action: 'left' | 'right' | 'jump', down: boolean): void {
+  setTouch(action: 'left' | 'right' | 'jump' | 'action', down: boolean): void {
+    if (action === 'jump') {
+      this.touch.jump = down;
+      if (down) this.jumpQueued = true;
+      return;
+    }
     this.touch[action] = down;
-    if (action === 'jump' && down) this.jumpQueued = true;
   }
 
   /** Drop transient state between levels so a held key does not leak. */
   clearTransient(): void {
     this.jumpQueued = false;
-    this.touch.left = this.touch.right = this.touch.jump = false;
+    this.touch.left = this.touch.right = this.touch.jump = this.touch.action = false;
   }
 
   destroy(): void {

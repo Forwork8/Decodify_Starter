@@ -145,4 +145,4 @@ On this branch, `npm run check` passed level validation, TypeScript, 27 unit tes
 
 ## Deploy the verified build on Vercel
 
-Import `Forwork8/Decodify_Starter` as a Git project. Select `main` as the production branch, keep the repository root, and use the Vite framework preset. Set Node.js to 22.x or 24.x, the install command to `npm ci`, the build command to `npm run build`, and the output directory to `dist`. No environment variables are required. After deployment, open the public address in a private browser window and verify the title and the first level before sharing it with judges.
+Import `Forwork8/Decodify_Starter` as a Git project. Select `main` as the production branch, keep the repository root, and use the Vite framework preset. Set Node.js to 22.x or 24.x, the install command to `npm ci`, the build command to `npm run build`, and the output directory to `dist`. No environment variables are required. After deployment, open the public address in a private browser window and verify the title and the first level before sharing it with judges!

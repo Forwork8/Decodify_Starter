@@ -6,7 +6,7 @@ Decodify follows a student hurrying toward the last ferry through a fictional la
 
 ## Original gameplay innovation
 
-The Jowar Ferry turns a moving platform into a timed crossing: gold indicates boarding, coral signals departure, and a label shows when it is crossing. It waits at both banks and returns, so a missed departure is recoverable. The original two river stages introduce and repeat the crossing.
+The Jowar Ferry turns a moving platform into a timed crossing. An on-boat countdown shows when to board, and coral signals departure. Press Down or S at the opposite bank to signal for an earlier return. Optional boardwalks trade extra jumps for coins. It waits at both banks and returns, so a missed departure is recoverable. The original two river stages introduce and repeat the crossing.
 
 ## Five slides
 
@@ -30,7 +30,7 @@ Download the [five-slide presentation](docs/Decodify-Presentation.pptx). Product
 | 2:15–2:35 | Run `npm run check` | “The check validates levels, types, unit tests and the production build. The game has no runtime AI dependency.” |
 | 2:35–2:45 | Completion screen | “Thanks for playing Decodify. Ferry-o dhorsen, deadline-o dhorsen!” |
 
-Use the production build and record the route with the storyboard. The video remains to be recorded.
+The 2:45 release video uses a browser recording of the keyboard-only run, with synthesized narration and engineering and result cards.
 
 ## Technical architecture
 
@@ -39,9 +39,9 @@ Vite builds a Phaser 3/TypeScript game. `src/levels/worlds.ts` registers JSON st
 ## Evidence and limits
 
 - **Implemented:** four registered stages; ferry wait, warning, travel and return; local NPC dialogue; mute control; procedural art; offline base game.
-- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 27 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Existing browser tests cover ferry boarding, riding and return. A separate keyboard-only production playtest completed each stage and rode the starter platform and all three Jowar crossings.
+- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 30 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Four Chromium tests cover ferry boarding, riding, return, and denial of completion after a fatal hit. A fresh keyboard-only production playtest completed all four levels in sequence and rode all three Jowar crossings.
 - **Untested:** an exhaustive softlock assessment and public Vercel verification. The optional AI client is not wired into gameplay; no live AI endpoint or malformed AI response has been tested. No runtime AI bonus is claimed.
-- **Planned:** deploy and verify the public Vercel build, record the demo, and submit. Nothing has been submitted or deployed.
+- **Planned:** verify public Vercel access, upload the edited demo, and submit. Nothing has been submitted or deployed.
 
 ## Install, run and validate
 
@@ -54,10 +54,13 @@ npm run dev
 
 Open the Vite address printed by the command. Use A/D or arrows to move, Space/W/Z/Up to jump, Esc/P to pause, R to restart, M to mute and U on level select to unlock all stages. Run `npm run check` for the required validation. `npm run build` then `npm run preview` serves the production build locally. `npm run test:e2e` requires Playwright Chromium (`npx playwright install chromium`); this environment used system Chromium because the browser download was blocked.
 
+[Configured production address](https://decodify-starter.vercel.app/) · [Full screenshot set](docs/screenshots)
+
 ## Submission checklist
 
-- [ ] Play all four stages normally from a fresh save; verify both new routes, pause/restart and final completion.
+- [x] Complete all four stages sequentially using normal input and verify final completion.
 - [ ] Run `npm run check` on the exact final revision.
-- [ ] Capture the suggested real screenshots and record a 2–5 minute video showing gameplay and code.
+- [x] Capture the playable build and produce a 2:45 demo with gameplay and engineering notes.
+- [ ] Upload the delivered MP4 where the official entry form can access it.
 - [ ] Review README credits and offline AI disclosure; verify no credentials or `.env.local` are tracked.
 - [ ] Push the final reviewed branch to the participant fork and submit the repository and video through the event's official process.

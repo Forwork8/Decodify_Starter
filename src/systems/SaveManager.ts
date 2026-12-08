@@ -1,4 +1,5 @@
 import { SAVE_KEY } from '@/config/game';
+import { getLevel } from '@/levels/worlds';
 
 /** Minimal storage interface so the save system is testable in Node. */
 export interface StorageLike {
@@ -61,14 +62,22 @@ export class SaveManager {
   }
 
   private migrate(raw: Partial<SaveData>): SaveData {
-    if (raw.version !== 1) return defaultSave();
+    if (raw?.version !== 1) return defaultSave();
+    const validId = (id: unknown): id is string => typeof id === 'string' && Boolean(getLevel(id));
+    const validCount = (n: unknown) => Number.isSafeInteger(n) && Number(n) >= 0;
+    const best: SaveData['best'] = {};
+    for (const [id, record] of Object.entries(raw.best ?? {})) {
+      if (validId(id) && record && validCount(record.coins) && validCount(record.score)) {
+        best[id] = { coins: record.coins, score: record.score };
+      }
+    }
     return {
       version: 1,
       unlocked:
         Array.isArray(raw.unlocked) && raw.unlocked.length > 0
-          ? [...new Set([...DEFAULT_UNLOCKED, ...raw.unlocked])]
+          ? [...new Set([...DEFAULT_UNLOCKED, ...raw.unlocked.filter(validId)])]
           : [...DEFAULT_UNLOCKED],
-      best: raw.best && typeof raw.best === 'object' ? raw.best : {},
+      best,
     };
   }
 

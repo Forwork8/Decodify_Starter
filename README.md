@@ -1,6 +1,6 @@
 # Decodify: The Last Ferry
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+Decodify is a Khulna-inspired 2D adventure built with Phaser 3 and TypeScript for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
 
 Four levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
 
@@ -8,9 +8,9 @@ Four levels, three lives, coins, stompable enemies, springs, moving platforms, N
 
 ## The Khulna Adventure / Shesh Feri
 
-A student races to the last ferry through a fictional Bangladesh-inspired setting. Four registered stages: **Village Run**, **Bazaar Rush**, **Rupsha Crossing**, and **Final Escape**. The original Jowar Ferry pauses at both docks: gold means board, coral warns of departure, and the boat returns if missed. The game uses locally written Banglish dialogue and procedural starter art. No geographical accuracy is claimed.
+A student carrying mishti home races to the last ferry through a fictional Bangladesh-inspired setting. Four registered stages: **Village Run**, **Bazaar Rush**, **Rupsha Crossing**, and **Final Escape**. The original Jowar Ferry pauses at both docks: gold means board, coral warns of departure, and the boat returns if missed. The game uses locally written Banglish dialogue and procedural starter art. No geographical accuracy is claimed.
 
-The original two stages retain their starter layouts; the two crossings and ferry are new. Art uses the starter's procedural canvas assets with a revised river palette. Starter code and example assets are credited to the Decodify Starter authors; new level designs, ferry behavior and dialogue were developed for this fork with AI assistance. The ferry and mangrove silhouettes are drawn procedurally. Short original sounds are synthesized locally; press **M** during play to mute or unmute them.
+Village Run builds on the original opening. Bazaar Rush adds a forgiving ground route and an optional moving platform. Rupsha Crossing and Final Escape add boardwalk coin routes and the Jowar Ferry. Art uses the starter's procedural canvas assets with a revised river palette. Starter code and example assets are credited to the Decodify Starter authors; new level designs, ferry behavior and dialogue were developed for this fork with AI assistance. The ferry and mangrove silhouettes are drawn procedurally. Short original sounds are synthesized locally; press **M** during play to mute or unmute them.
 
 The game is fully offline. The optional starter AI client is unused by gameplay; no runtime AI guide or endpoint has been configured or verified. See `docs/AI.md` if developing an optional gateway separately. Never put credentials in browser-exposed variables.
 
@@ -43,6 +43,7 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Unlock all levels (Level Select) | `U` |
 | Tuning panel | `~` (backtick) |
 | Toggle sound | `M` |
+| Signal the ferry from the opposite bank | Down / `S` |
 | Erase saved progress | `R` twice on the title screen |
 
 Touch devices get on-screen controls automatically. Short synthesized effects play for jumps, landings, coins, damage and completion; press **M** to mute or unmute.
@@ -139,10 +140,12 @@ Run `npm run check` before submitting. It verifies that the `Decodify` name is i
 
 Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
 
-## Validation and remaining playtesting
+## Validation
 
-On this branch, `npm run check` passed level validation, TypeScript, 27 unit tests and the production build. The three Playwright smoke tests passed using the installed system Chromium via a temporary local configuration; they cover boot, first-level completion/unlock, and boarding, riding and returning on the Jowar Ferry. A production-preview browser audit verified fresh startup, all four settled spawns, the U shortcut, movement, jump, pause, resume, restart, sequential unlocks and the final result screen with no browser console errors. A follow-up production playtest completed each stage using only keyboard input across separate runs. Exhaustive softlock coverage and public Vercel verification remain pending. The production build reports a large-bundle warning. The optional AI client is not connected to gameplay or tested with a live service.
+`npm run check` passes with four valid levels, TypeScript, 30 unit tests and the production build. Four system Chromium tests cover boot, movement, progression, ferry riding and the final-life versus goal collision. See [release audit](RELEASE_REPORT.md) for gameplay coverage and deployment status. Vite reports a large bundle warning.
+
+Restarting a stage rolls back that attempt’s coins and score while preserving earlier stages and remaining lives. Level bests track stage earnings. Hold Down or S at the bank to bring forward departure when a ferry is waiting on the other side. The countdown still gives passengers a warning.
 
 ## Deploy the verified build on Vercel
 
-Import `Forwork8/Decodify_Starter` as a Git project. Select `main` as the production branch, keep the repository root, and use the Vite framework preset. Set Node.js to 22.x or 24.x, the install command to `npm ci`, the build command to `npm run build`, and the output directory to `dist`. No environment variables are required. After deployment, open the public address in a private browser window and verify the title and the first level before sharing it with judges!
+The configured production address is [decodify-starter.vercel.app](https://decodify-starter.vercel.app/). Use the existing Vercel project linked to `Forwork8/Decodify_Starter`. Select `main` as the production branch, keep the repository root, and use the Vite framework preset. Set Node.js to 22.x or 24.x, the install command to `npm ci`, the build command to `npm run build`, and the output directory to `dist`. No environment variables are required. After deployment, open the public address in a private browser window and verify the title and the first level before sharing it with judges!

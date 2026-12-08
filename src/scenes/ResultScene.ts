@@ -53,7 +53,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay);
 
     this.add
-      .text(GAME.WIDTH / 2, 172, complete && !next ? 'Ferry-o dhorsen, deadline-o dhorsen!' : (level?.name ?? data.levelId), {
+      .text(GAME.WIDTH / 2, 172, complete && !next ? 'Ma, I’m home. And the mishti made it too.' : (level?.name ?? data.levelId), {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',
@@ -63,11 +63,11 @@ export class ResultScene extends Phaser.Scene {
 
     const lines = complete
       ? [
-          `Coins collected   ${data.coins}`,
-          `Score             ${data.score}`,
+          `Journey coins     ${data.coins}`,
+          `Journey score     ${data.score}`,
           `Lives remaining   ${data.lives}`,
         ]
-      : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
+      : [`Journey coins     ${data.coins}`, `Journey score     ${data.score}`];
 
     this.add
       .text(GAME.WIDTH / 2, 236, lines.join('\n'), {
@@ -84,7 +84,7 @@ export class ResultScene extends Phaser.Scene {
       this.add
         .text(
           GAME.WIDTH / 2,
-          316,
+          341,
           `best on this level   ${best.coins} coins  ·  ${best.score} pts`,
           {
             fontFamily: GAME.MONO,
@@ -103,9 +103,9 @@ export class ResultScene extends Phaser.Scene {
       });
       new Button(this, GAME.WIDTH / 2, 452, 'Retry this level', { onClick: () => this.retry() });
     } else {
-      new Button(this, GAME.WIDTH / 2, 392, complete ? 'Back to level select' : 'Try again', {
-        primary: !complete,
-        onClick: () => (complete ? this.toSelect() : this.retry()),
+      new Button(this, GAME.WIDTH / 2, 392, complete ? 'Replay journey' : 'Try again', {
+        primary: true,
+        onClick: () => complete ? this.replay() : this.retry(),
       });
       new Button(this, GAME.WIDTH / 2, 452, 'Level select', { onClick: () => this.toSelect() });
     }
@@ -116,7 +116,7 @@ export class ResultScene extends Phaser.Scene {
         GAME.HEIGHT - 26,
         complete && next
           ? 'ENTER  next      R  retry      ESC  level select'
-          : 'ENTER / ESC  level select      R  retry',
+          : 'ENTER  replay / retry      ESC  level select',
         { fontFamily: GAME.MONO, fontSize: '12px', color: '#c9d6e8' },
       )
       .setOrigin(0.5)
@@ -124,20 +124,25 @@ export class ResultScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-ENTER', () => {
       if (complete && next) this.startNext(next.id);
-      else this.toSelect();
+      else if (complete) this.replay();
+      else this.retry();
     });
     this.input.keyboard?.on('keydown-ESC', () => this.toSelect());
     this.input.keyboard?.on('keydown-R', () => this.retry());
   }
 
   private startNext(levelId: string): void {
-    gameState.startLevel(levelId);
     this.scene.start(SCENES.GAME, { levelId });
   }
 
   private retry(): void {
-    gameState.startRun(this.result.levelId);
+    if (this.result.outcome === 'gameover') gameState.startRun(this.result.levelId);
     this.scene.start(SCENES.GAME, { levelId: this.result.levelId });
+  }
+
+  private replay(): void {
+    gameState.startRun('1-1');
+    this.scene.start(SCENES.GAME, { levelId: '1-1' });
   }
 
   private toSelect(): void {

@@ -98,7 +98,8 @@ export function loadTuningOverrides(): void {
     for (const key of TUNING_KEYS) {
       const value = stored[key];
       if (typeof value === 'number' && Number.isFinite(value)) {
-        TUNING[key] = value;
+        const { min, max } = TUNING_META[key];
+        TUNING[key] = Math.max(min, Math.min(max, value));
       }
     }
   } catch {

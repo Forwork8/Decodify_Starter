@@ -107,7 +107,7 @@ export class TitleScene extends Phaser.Scene {
       .setShadow(0, 6, '#00000055', 12);
 
     this.add
-      .text(centerX, 214, 'The Khulna Adventure  |  Shesh Feri', {
+      .text(centerX, 214, 'The Last Ferry  |  Shesh Feri', {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',
@@ -126,10 +126,12 @@ export class TitleScene extends Phaser.Scene {
     });
 
     this.add
-      .text(centerX, 392, 'Press ENTER or tap to play', {
+      .text(centerX, 392, 'PLAY  ·  ENTER / TAP', {
         fontFamily: GAME.FONT,
         fontSize: '24px',
-        color: '#ffd166',
+        color: '#102a38',
+        backgroundColor: '#e8b982',
+        padding: { x: 16, y: 8 },
       })
       .setOrigin(0.5)
       .setShadow(0, 3, '#00000066', 6);

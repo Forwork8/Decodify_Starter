@@ -47,8 +47,7 @@ export class GameScene extends Phaser.Scene {
   player!: Player;
   levelDef!: LevelDef;
 
-  private finished = false;
-  private dying = false;
+  private phase: 'playing' | 'respawning' | 'complete' | 'gameover' = 'playing';
   private wasGrounded = false;
   private wasFalling = false;
   private tuning?: TuningPanel;
@@ -68,8 +67,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.levelDef = def;
-    this.finished = false;
-    this.dying = false;
+    this.phase = 'playing';
     this.wasGrounded = false;
     this.wasFalling = false;
     this.platformPrev.clear();
@@ -127,7 +125,7 @@ export class GameScene extends Phaser.Scene {
     // Live-tunable gravity.
     this.physics.world.gravity.y = TUNING.gravity;
 
-    if (this.finished || this.dying) return;
+    if (this.phase !== 'playing') return;
 
     const grounded = this.player.body.blocked.down;
     if (grounded && !this.wasGrounded && this.wasFalling) {
@@ -179,7 +177,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.physics.add.overlap(this.player, this.groups.npcs, (_p, object) => {
-      (object as Npc).talk(this.time.now);
+      if (this.phase === 'playing') (object as Npc).talk(this.time.now);
     });
 
     if (this.level.goal) {
@@ -196,7 +194,7 @@ export class GameScene extends Phaser.Scene {
       bus.emit('toast', { text: toggleSound() ? 'Sound on' : 'Sound off' });
     });
     this.input.keyboard?.on('keydown-R', () => {
-      if (!this.finished) this.scene.restart({ levelId: this.levelDef.id });
+      if (this.phase === 'playing') this.scene.restart({ levelId: this.levelDef.id });
     });
     this.input.keyboard?.on('keydown-BACKTICK', () => {
       if (!this.tuning) this.tuning = new TuningPanel(this);
@@ -207,14 +205,14 @@ export class GameScene extends Phaser.Scene {
   /* ------------------------------------------------------- interaction */
 
   private handleCoin(coin: Coin): void {
-    if (!coin.collect()) return;
+    if (this.phase !== 'playing' || !coin.collect()) return;
     gameState.addCoin();
     cue('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
   private handleEnemy(enemy: Enemy): void {
-    if (!enemy.alive) return;
+    if (this.phase !== 'playing' || !enemy.alive) return;
 
     const player = this.player;
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
@@ -235,6 +233,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleSpring(spring: Spring): void {
+    if (this.phase !== 'playing') return;
     const player = this.player;
     // Only launch when not already travelling upward: avoids re-triggering.
     if (player.body.velocity.y < -50 || !spring.canTrigger()) return;
@@ -246,28 +245,30 @@ export class GameScene extends Phaser.Scene {
   /* ------------------------------------------------------------- state */
 
   private killPlayer(): void {
-    if (this.dying || this.finished) return;
-    this.dying = true;
+    if (this.phase !== 'playing') return;
+    const alive = gameState.loseLife();
+    this.phase = alive ? 'respawning' : 'gameover';
 
     this.player.kill();
     cue('hurt');
-    const alive = gameState.loseLife();
     this.cameras.main.shake(140, 0.009);
 
     this.time.delayedCall(780, () => {
       if (alive) this.scene.restart({ levelId: this.levelDef.id });
-      else this.gameOver();
+      else this.finishRun('gameover');
     });
   }
 
   private gameOver(): void {
-    if (this.finished) return;
+    if (this.phase !== 'playing') return;
+    this.phase = 'gameover';
+    this.player.body.enable = false;
     this.time.delayedCall(120, () => this.finishRun('gameover'));
   }
 
   private completeLevel(): void {
-    if (this.finished || this.dying) return;
-    this.finished = true;
+    if (this.phase !== 'playing') return;
+    this.phase = 'complete';
     cue('complete');
 
     this.player.body.setVelocity(0, 0);
@@ -275,7 +276,7 @@ export class GameScene extends Phaser.Scene {
 
     save.recordBest(this.levelDef.id, {
       coins: gameState.levelCoins,
-      score: gameState.score,
+      score: gameState.levelScore,
     });
 
     const next = nextLevel(this.levelDef.id);
@@ -284,7 +285,7 @@ export class GameScene extends Phaser.Scene {
     bus.emit('level:complete', {
       levelId: this.levelDef.id,
       coins: gameState.levelCoins,
-      score: gameState.score,
+      score: gameState.levelScore,
       lives: gameState.lives,
     });
 
@@ -295,9 +296,6 @@ export class GameScene extends Phaser.Scene {
   }
 
   private finishRun(outcome: RunResult['outcome']): void {
-    if (this.finished && outcome === 'gameover') return;
-    this.finished = true;
-
     const result: RunResult = {
       outcome,
       levelId: this.levelDef.id,
@@ -310,8 +308,9 @@ export class GameScene extends Phaser.Scene {
     this.scene.start(SCENES.RESULT, result);
   }
 
-  private pauseGame(): void {
-    if (this.finished || this.dying) return;
+  pauseGame(): void {
+    if (this.phase !== 'playing') return;
+    input.clearTransient();
     this.scene.pause();
     this.scene.launch(SCENES.PAUSE, { levelId: this.levelDef.id });
   }

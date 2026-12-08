@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Move with A / D or the arrow keys. Jump with Space. Land on enemies to stomp them.",
+  "hint": "Bring the mishti home. A/D to move, hold Space for a higher jump.",
   "map": [
     "................................................................",
     "................................................................",
@@ -153,6 +153,15 @@
       "type": "goal",
       "x": 61,
       "y": 14
+    },
+    {
+      "type": "npc.keeper",
+      "x": 3,
+      "y": 14,
+      "name": "Mishti Didi",
+      "lines": [
+        "Take the sweets home while they’re fresh!"
+      ]
     }
   ]
 }

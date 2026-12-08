@@ -3,7 +3,7 @@ let context: AudioContext | undefined;
 let muted = false;
 export function soundEnabled(): boolean { return !muted; }
 export function toggleSound(): boolean { muted = !muted; return !muted; }
-export function cue(kind: 'coin' | 'jump' | 'hurt' | 'complete' | 'land'): void {
+export function cue(kind: 'coin' | 'jump' | 'hurt' | 'complete' | 'land' | 'ferry' | 'dock'): void {
   if (muted || typeof window === 'undefined') return;
   try {
     context ??= new AudioContext();
@@ -11,7 +11,7 @@ export function cue(kind: 'coin' | 'jump' | 'hurt' | 'complete' | 'land'): void 
     const osc = context.createOscillator();
     const gain = context.createGain();
     const now = context.currentTime;
-    const freq = { coin: 760, jump: 410, hurt: 180, complete: 620, land: 150 }[kind];
+    const freq = { coin: 760, jump: 410, hurt: 180, complete: 620, land: 150, ferry: 230, dock: 520 }[kind];
     osc.type = kind === 'hurt' || kind === 'land' ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * (kind === 'hurt' ? 0.55 : 1.45), now + 0.12);

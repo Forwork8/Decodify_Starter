@@ -6,24 +6,28 @@ import { bus } from '@/core/EventBus';
  * Kept as a module singleton on purpose — restarting the GameScene (death,
  * retry) should not wipe the run.
  */
-class GameState {
+export class GameState {
   lives = 3;
   /** Coins collected across the whole run (shown in the HUD). */
   coins = 0;
   score = 0;
   /** Coins collected in the current level (saved as the level best). */
   levelCoins = 0;
+  levelScore = 0;
   currentLevelId = '';
 
   startRun(levelId: string): void {
-    this.lives = 3;
-    this.coins = 0;
-    this.score = 0;
+    this.reset();
     this.startLevel(levelId);
   }
 
-  /** Entering a new level keeps lives/score, resets per-level counters. */
+  /** Retrying discards this attempt’s rewards and preserves lives and prior stages. */
   startLevel(levelId: string): void {
+    if (this.currentLevelId === levelId) {
+      this.coins -= this.levelCoins;
+      this.score -= this.levelScore;
+    }
+    this.levelScore = 0;
     this.currentLevelId = levelId;
     this.levelCoins = 0;
   }
@@ -37,6 +41,7 @@ class GameState {
 
   addScore(points: number): void {
     this.score += points;
+    this.levelScore += points;
     bus.emit('score:changed', { score: this.score });
   }
 
@@ -52,6 +57,7 @@ class GameState {
     this.coins = 0;
     this.score = 0;
     this.levelCoins = 0;
+    this.levelScore = 0;
     this.currentLevelId = '';
   }
 }

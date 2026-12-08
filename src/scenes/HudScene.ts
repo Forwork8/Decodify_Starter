@@ -116,6 +116,8 @@ export class HudScene extends Phaser.Scene {
     this.events.once('shutdown', () => {
       this.unsubscribers.forEach((off) => off());
       this.unsubscribers = [];
+      this.toastTimer?.remove();
+      this.toastTimer = undefined;
       this.touch?.destroy();
       this.touch = undefined;
     });
@@ -131,6 +133,8 @@ export class HudScene extends Phaser.Scene {
     this.soundLabel.setText(soundEnabled() ? 'M SOUND ON' : 'M MUTED');
   }
 
+  private toastTimer?: Phaser.Time.TimerEvent;
+
   private refreshStats(): void {
     this.coinsText.setText(`${gameState.coins}`);
     this.scoreText.setText(`SCORE ${gameState.score}`);
@@ -140,15 +144,17 @@ export class HudScene extends Phaser.Scene {
   }
 
   private showToast(text: string): void {
+    this.toastTimer?.remove();
     this.tweens.killTweensOf(this.toast);
     this.toast.setText(text).setAlpha(0);
+    if (!text) return;
 
     this.tweens.add({
       targets: this.toast,
       alpha: 1,
       duration: 180,
       onComplete: () => {
-        this.time.delayedCall(4200, () => {
+        this.toastTimer = this.time.delayedCall(4200, () => {
           this.tweens.add({ targets: this.toast, alpha: 0, duration: 400 });
         });
       },
@@ -156,8 +162,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   private pauseGame(): void {
-    if (this.scene.isPaused(SCENES.GAME)) return;
-    this.scene.pause(SCENES.GAME);
-    this.scene.launch(SCENES.PAUSE, { levelId: this.levelId });
+    if (this.scene.isActive(SCENES.GAME)) {
+      (this.scene.get(SCENES.GAME) as GameScene).pauseGame();
+    }
   }
 }

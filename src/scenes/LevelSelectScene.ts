@@ -116,8 +116,33 @@ export class LevelSelectScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0);
 
+    const emblem = this.add.graphics({ x: 0, y: -45 });
+    const colors = [0x97b89c, 0xe8b982, 0x77bfc3, 0xbac882];
+    emblem.fillStyle(colors[localIndex] ?? colors[0], unlocked ? 1 : 0.45);
+    switch (level.id) {
+      case '1-1':
+        emblem.fillTriangle(-19, 0, 0, -17, 19, 0);
+        emblem.fillRect(-13, 1, 26, 9);
+        break;
+      case '1-2':
+        emblem.fillRect(-19, -12, 38, 7);
+        for (const x of [-16, -5, 6, 17]) emblem.fillRect(x, -4, 3, 14);
+        break;
+      case '1-3':
+        emblem.fillTriangle(-21, -2, 21, -2, 12, 9);
+        emblem.fillTriangle(-21, -2, 12, 9, -12, 9);
+        emblem.fillRect(-9, -12, 18, 9);
+        break;
+      default:
+        emblem.fillCircle(0, -9, 10);
+        emblem.fillRect(-3, -7, 6, 17);
+        emblem.lineStyle(2, colors[localIndex] ?? colors[0]);
+        emblem.lineBetween(-2, 3, -13, 12);
+        emblem.lineBetween(2, 3, 13, 12);
+    }
+
     const name = this.add
-      .text(0, -22, level.name, {
+      .text(0, -13, level.name, {
         fontFamily: GAME.FONT,
         fontSize: '22px',
         color: unlocked ? '#ffffff' : '#7d8ea6',
@@ -145,7 +170,7 @@ export class LevelSelectScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const container = this.add.container(x, y, [frame, number, name, stats, badge]);
+    const container = this.add.container(x, y, [frame, number, emblem, name, stats, badge]);
     container.setSize(width, height);
     container.setInteractive({ useHandCursor: true });
 

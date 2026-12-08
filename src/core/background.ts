@@ -39,7 +39,7 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
   // Mangrove silhouettes and roots along the fictional riverbank.
   const trees = scene.add.graphics().setScrollFactor(0.35).setDepth(DEPTH.hills + 2);
   trees.fillStyle(0x173e3b, 0.55);
-  for (let x = 100; x < widthPx * 0.35 + GAME.WIDTH; x += 230) {
+  for (let x = 100; location !== '1-2' && x < widthPx * 0.35 + GAME.WIDTH; x += 230) {
     trees.fillRect(x, GAME.HEIGHT - 145, 12, 110);
     trees.fillEllipse(x + 6, GAME.HEIGHT - 150, 100, 65);
     trees.fillEllipse(x - 28, GAME.HEIGHT - 135, 60, 44);
@@ -67,6 +67,44 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
     stall.fillStyle(0x533a2d, 1); stall.fillRect(175, 365, 60, 19);
     stall.fillStyle(0xe8b982, 1); stall.fillRect(182, 371, 10, 7); stall.fillRect(204, 371, 10, 7);
     scene.add.text(205, 347, 'CHA', { fontFamily: GAME.MONO, fontSize: '10px', color: '#102a38', backgroundColor: '#e8b982', padding: { x: 4, y: 1 } }).setOrigin(0.5).setDepth(DEPTH.hills + 5);
+  }
+
+  const structures = scene.add.graphics().setScrollFactor(0.58).setDepth(DEPTH.hills + 4);
+  if (location === '1-1' || location === '1-2') {
+    const market = location === '1-2';
+    for (let x = 236; x < widthPx * 0.58 + GAME.WIDTH; x += market ? 173 : 326) {
+      const y = market ? 390 : 409;
+      structures.fillStyle(market ? 0x644743 : 0x365650, 0.85);
+      structures.fillRect(x, y, 104, 54);
+      if (market) {
+        for (let stripe = 0; stripe < 6; stripe++) {
+          structures.fillStyle(stripe % 2 ? 0xe8b982 : 0x965747);
+          structures.fillRect(x - 8 + 20 * stripe, y - 16, 20, 17);
+        }
+        structures.fillStyle(0x2d3837);
+        structures.fillRect(x + 12, y + 13, 80, 23);
+      } else {
+        structures.fillStyle(0x78958a);
+        structures.fillTriangle(x - 10, y + 1, x + 48, y - 37, x + 114, y + 1);
+        structures.fillStyle(0xefd2a3);
+        structures.fillRect(x + 18, y + 15, 13, 11);
+        structures.fillRect(x + 73, y + 15, 13, 11);
+      }
+    }
+  }
+  if (location === '1-3' || location === '1-4') {
+    const dock = scene.add.graphics().setDepth(DEPTH.hills + 4);
+    const banks = location === '1-3' ? [448, 768] : [384, 640, 1120, 1408];
+    for (const x of banks) {
+      dock.fillStyle(0x463834);
+      dock.fillRect(x - 6, 470, 12, 70);
+      dock.fillStyle(0xe8b982, 0.35);
+      dock.fillCircle(x, 405, 16);
+      dock.fillStyle(0xe8b982);
+      dock.fillRect(x - 5, 400, 10, 12);
+      dock.fillStyle(0x584538);
+      dock.fillRect(x - 2, 412, 4, 61);
+    }
   }
 
   const cloudWidth = widthPx * 0.1 + GAME.WIDTH;

@@ -23,6 +23,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   private lines: string[];
   private lineIndex = 0;
   private nextTalkAt = 0;
+  private lastContactAt = -Infinity;
   private bubble?: Phaser.GameObjects.Text;
   private label: Phaser.GameObjects.Text;
 
@@ -67,8 +68,10 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
 
   /** Show the next line. Ignored if the player is still reading. */
   talk(time: number): void {
-    if (time < this.nextTalkAt) return;
-    this.nextTalkAt = time + 1200;
+    const entering = time - this.lastContactAt > 150;
+    this.lastContactAt = time;
+    if (!entering || time < this.nextTalkAt) return;
+    this.nextTalkAt = time + 3600;
 
     const line = this.lines[this.lineIndex % this.lines.length];
     this.lineIndex += 1;

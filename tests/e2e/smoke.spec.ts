@@ -112,3 +112,22 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   expect(await activeScenes(page)).toContain('Hud');
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('a fatal enemy hit prevents same-frame completion and unlocks', async ({ page }) => {
+  await bootToLevel(page);
+  await page.evaluate(() => {
+    const scene = (window as any).__DECODIFY__.scene.getScene('Game');
+    const enemy = scene.groups.enemies.getChildren()[0];
+    // Use the real damage path, with deterministic time and overlap order.
+    scene.player.body.setVelocityY(0);
+    for (let i = 0; i < 3; i++) {
+      scene.player.invulnUntil = 0;
+      scene.handleEnemy(enemy);
+    }
+    scene.completeLevel();
+  });
+  await page.waitForFunction(() => (window as any).__DECODIFY__.scene.isActive('Result'));
+  const result = await page.evaluate(() => (window as any).__DECODIFY__.scene.getScene('Result').result);
+  expect(result).toMatchObject({ outcome: 'gameover', lives: 0 });
+  expect(await page.evaluate(() => localStorage.getItem('decodify.save.v1'))).toBeNull();
+});

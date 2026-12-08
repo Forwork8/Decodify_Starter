@@ -12,7 +12,8 @@ export class TouchControls {
   private objects: Phaser.GameObjects.GameObject[] = [];
 
   constructor(private scene: Phaser.Scene) {
-    scene.input.addPointer(3);
+    const extraPointers = 4 - scene.input.manager.pointers.length;
+    if (extraPointers > 0) scene.input.addPointer(extraPointers);
 
     this.makeButton(76, GAME.HEIGHT - 76, 38, '◀', 'left');
     this.makeButton(168, GAME.HEIGHT - 76, 38, '▶', 'right');

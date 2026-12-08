@@ -1,36 +1,54 @@
+import { DEPTH, GAME } from '@/config/game';
+import { cue } from '@/core/sound';
 import { TEX } from '@/core/textures';
-import { GAME } from '@/config/game';
-import { MovingPlatform } from '@/entities/MovingPlatform';
+import { input } from '@/systems/InputManager';
+import { ferryPosition, WARNING_MS } from '@/systems/FerrySchedule';
 import type { GameScene } from '@/scenes/GameScene';
+import { MovingPlatform } from '@/entities/MovingPlatform';
 
-/** A ferry waits at each dock, warns before departure, and returns indefinitely. */
+/** One paused-with-scene clock controls position, the countdown and departure cues. */
 export class JowarFerry extends MovingPlatform {
+  boardingRemaining = 0;
+
   constructor(scene: GameScene, x: number, y: number, dx: number) {
     super(scene, x, y);
     this.setTexture(TEX.ferry);
-    const label = scene.add.text(x, y - 30, 'BOARD', {
-      fontFamily: GAME.FONT, fontSize: '12px', color: '#f8e9cc', backgroundColor: '#102a38',
-    }).setOrigin(0.5).setDepth(16);
-    const travel = Math.max(1, Math.abs(dx) * GAME.TILE_SIZE / 65 * 1000);
-    let dockedAt = scene.time.now;
-    let docked = true;
-    const depart = () => { docked = false; this.setTint(0x537e82); label.setText('CROSSING'); };
-    const arrive = () => { docked = true; dockedAt = scene.time.now; };
-    scene.tweens.add({
-      targets: this, x: x + dx * GAME.TILE_SIZE, duration: travel,
-      delay: 2500, hold: 2500, repeatDelay: 2500, yoyo: true, repeat: -1,
-      ease: 'Linear', onStart: depart, onYoyo: depart, onRepeat: depart,
-      onUpdate: () => label.setPosition(this.x, this.y - 30),
-    });
-    const timer = scene.time.addEvent({ delay: 100, loop: true, callback: () => {
-      const atDock = Math.abs(this.x - x) < 0.1 || Math.abs(this.x - (x + dx * GAME.TILE_SIZE)) < 0.1;
-      if (atDock && !docked) arrive();
-      if (docked) {
-        const warning = scene.time.now - dockedAt >= 1700;
-        this.setTint(warning ? 0xd36b5a : 0xe8b982);
-        label.setText(warning ? 'DEPARTING!' : 'BOARD');
+    const distance = dx * GAME.TILE_SIZE;
+    const travel = Math.max(1, Math.abs(distance) / 75 * 1000);
+    const label = scene.add.text(x, y - 58, '', {
+      fontFamily: GAME.MONO, fontSize: '12px', color: '#f8e9cc',
+      backgroundColor: '#102a38', padding: { x: 5, y: 2 },
+    }).setOrigin(0.5).setDepth(DEPTH.platforms + 1);
+    let elapsed = 0;
+    let previous = '';
+    const update = (_time: number, delta: number) => {
+      elapsed += delta;
+      let state = ferryPosition(elapsed, travel);
+      if (state.docked && state.remaining > WARNING_MS && scene.player?.body.blocked.down && input.down) {
+        const waitingBank = state.returning ? x : x + distance;
+        if (Math.abs(scene.player.x - waitingBank) < 100 && Math.abs(scene.player.y - y) < 60) {
+          elapsed += state.remaining - WARNING_MS;
+          state = ferryPosition(elapsed, travel);
+        }
       }
-    }});
-    this.once('destroy', () => { timer.remove(); label.destroy(); });
+      this.boardingRemaining = state.remaining;
+      const phase = state.docked ? (state.remaining <= WARNING_MS ? 'LAST CALL' : 'BOARD') : (state.returning ? 'RETURNING' : 'CROSSING');
+      if (phase !== previous) {
+        if (previous && (phase === 'LAST CALL' || phase === 'BOARD') && Math.abs(scene.player.x - this.x) < 280) {
+          cue(phase === 'BOARD' ? 'dock' : 'ferry');
+        }
+        this.setTint(phase === 'LAST CALL' ? 0xef8770 : state.docked ? 0xe8b982 : 0x9cc9c9);
+        previous = phase;
+      }
+      this.x = x + state.position * distance;
+      label.setPosition(this.x, y - 58);
+      label.setText(state.docked ? `${phase} · ${Math.ceil(state.remaining / 1000)}s` : phase);
+    };
+    update(0, 0);
+    scene.events.on('preupdate', update);
+    this.once('destroy', () => {
+      scene.events.off('preupdate', update);
+      label.destroy();
+    });
   }
 }

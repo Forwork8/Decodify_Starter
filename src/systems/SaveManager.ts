@@ -14,17 +14,19 @@ export interface BestEntry {
 }
 
 export interface SaveData {
-  version: 1;
+  version: 2;
   /** Level ids the player may enter. */
   unlocked: string[];
   /** Personal bests per level id. */
   best: Record<string, BestEntry>;
+  /** Mishti Journey souvenirs (mishti boxes + mini-game stamps), stable ids. */
+  souvenirs: string[];
 }
 
 const DEFAULT_UNLOCKED = ['1-1'];
 
 function defaultSave(): SaveData {
-  return { version: 1, unlocked: [...DEFAULT_UNLOCKED], best: {} };
+  return { version: 2, unlocked: [...DEFAULT_UNLOCKED], best: {}, souvenirs: [] };
 }
 
 function detectStorage(): StorageLike | null {
@@ -61,23 +63,31 @@ export class SaveManager {
     }
   }
 
-  private migrate(raw: Partial<SaveData>): SaveData {
-    if (raw?.version !== 1) return defaultSave();
+  private migrate(raw: { version?: number; [key: string]: unknown }): SaveData {
+    if (raw?.version !== 1 && raw?.version !== 2) return defaultSave();
     const validId = (id: unknown): id is string => typeof id === 'string' && Boolean(getLevel(id));
     const validCount = (n: unknown) => Number.isSafeInteger(n) && Number(n) >= 0;
-    const best: SaveData['best'] = {};
-    for (const [id, record] of Object.entries(raw.best ?? {})) {
+    const best: Record<string, BestEntry> = {};
+    const rawBest = (raw.best as Record<string, { coins?: unknown; score?: unknown }>) ?? {};
+    for (const [id, record] of Object.entries(rawBest)) {
       if (validId(id) && record && validCount(record.coins) && validCount(record.score)) {
-        best[id] = { coins: record.coins, score: record.score };
+        best[id] = { coins: record.coins as number, score: record.score as number };
       }
     }
+    const rawSouvenirs = raw.souvenirs;
+    const souvenirs = Array.isArray(rawSouvenirs)
+      ? [...new Set(rawSouvenirs.filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length < 64))]
+      : [];
+    const rawUnlocked = raw.unlocked;
+    const unlocked =
+      Array.isArray(rawUnlocked) && rawUnlocked.length > 0
+        ? [...new Set([...DEFAULT_UNLOCKED, ...rawUnlocked.filter(validId)])]
+        : [...DEFAULT_UNLOCKED];
     return {
-      version: 1,
-      unlocked:
-        Array.isArray(raw.unlocked) && raw.unlocked.length > 0
-          ? [...new Set([...DEFAULT_UNLOCKED, ...raw.unlocked.filter(validId)])]
-          : [...DEFAULT_UNLOCKED],
+      version: 2,
+      unlocked,
       best,
+      souvenirs,
     };
   }
 
@@ -95,6 +105,7 @@ export class SaveManager {
       version: this.data.version,
       unlocked: [...this.data.unlocked],
       best: { ...this.data.best },
+      souvenirs: [...this.data.souvenirs],
     };
   }
 
@@ -131,6 +142,26 @@ export class SaveManager {
       score: Math.max(previous?.score ?? 0, entry.score),
     };
     this.persist();
+  }
+
+  hasSouvenir(id: string): boolean {
+    return this.data.souvenirs.includes(id);
+  }
+
+  /**
+   * Record a journey souvenir (mishti box or mini-game stamp).
+   * Returns true only the first time the id is earned — retries can never
+   * duplicate rewards, because already-earned ids are filtered at spawn time.
+   */
+  addSouvenir(id: string): boolean {
+    if (this.hasSouvenir(id)) return false;
+    this.data.souvenirs.push(id);
+    this.persist();
+    return true;
+  }
+
+  get souvenirs(): string[] {
+    return [...this.data.souvenirs];
   }
 
   reset(): void {

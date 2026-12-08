@@ -162,6 +162,18 @@
       "lines": [
         "Take the sweets home while they’re fresh!"
       ]
+    },
+    {
+      "type": "mishti",
+      "x": 28,
+      "y": 11,
+      "souvenirId": "1-1-a"
+    },
+    {
+      "type": "mishti",
+      "x": 50,
+      "y": 10,
+      "souvenirId": "1-1-b"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import { TEX } from '@/core/textures';
+import { npcLines } from '@/systems/Locale';
 import type { GameScene } from '@/scenes/GameScene';
 
 export interface NpcOptions {
@@ -13,8 +14,9 @@ export interface NpcOptions {
 /**
  * A friendly NPC with a speech bubble.
  *
- * This is the smallest possible "my own content" example: give it a name and
- * some lines in level JSON and it is alive. See docs/CHALLENGES.md.
+ * Dialogue lives in level JSON (English fallback) plus a curated bilingual
+ * pool per character in src/systems/Locale.ts — villagers talk in the
+ * player's language either way.
  */
 export class Npc extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.StaticBody;
@@ -66,6 +68,11 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     this.lineIndex = 0;
   }
 
+  /** Localized dialogue for this character (bilingual pool + JSON fallback). */
+  get dialogue(): string[] {
+    return npcLines(this.npcName, this.lines);
+  }
+
   /** Show the next line. Ignored if the player is still reading. */
   talk(time: number): void {
     const entering = time - this.lastContactAt > 150;
@@ -73,7 +80,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     if (!entering || time < this.nextTalkAt) return;
     this.nextTalkAt = time + 3600;
 
-    const line = this.lines[this.lineIndex % this.lines.length];
+    const lines = this.dialogue;
+    const line = lines[this.lineIndex % lines.length];
     this.lineIndex += 1;
     this.showBubble(line);
   }

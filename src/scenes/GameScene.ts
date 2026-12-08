@@ -5,15 +5,20 @@ import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
-import { cue, toggleSound } from '@/core/sound';
+import { cue, playMusic, sfx, voice } from '@/core/audio';
+import { toggleSound } from '@/core/sound';
 import { createPlayer } from '@/content/player';
 import type { Coin } from '@/entities/Coin';
 import type { Enemy } from '@/entities/Enemy';
+import { JowarFerry } from '@/entities/JowarFerry';
+import type { Mishti } from '@/entities/Mishti';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
 import type { Spring } from '@/entities/Spring';
 import { getLevel, nextLevel } from '@/levels/worlds';
+import { t } from '@/systems/Locale';
+import { ReactionEngine } from '@/systems/Reactions';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
@@ -28,6 +33,7 @@ export interface WorldGroups {
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
   platforms: Phaser.Physics.Arcade.Group;
+  mishtis: Phaser.Physics.Arcade.Group;
 }
 
 interface GameSceneData {
@@ -53,6 +59,16 @@ export class GameScene extends Phaser.Scene {
   private tuning?: TuningPanel;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
+  private reactions = new ReactionEngine({
+    toast: (text) => bus.emit('toast', { text }),
+    speak: (key) => voice(key, 0.8),
+  });
+  private deathsThisLevel = 0;
+  private perfectBonusGiven = false;
+  private actionContext: 'none' | 'signal' | 'tea' = 'none';
+  private actionWasDown = false;
+  private chaNpc?: Npc;
+  private ferry?: JowarFerry;
 
   constructor() {
     super(SCENES.GAME);
@@ -71,10 +87,23 @@ export class GameScene extends Phaser.Scene {
     this.wasGrounded = false;
     this.wasFalling = false;
     this.platformPrev.clear();
+    this.deathsThisLevel = 0;
+    this.perfectBonusGiven = false;
+    this.actionContext = 'none';
+    this.chaNpc = undefined;
+    this.ferry = undefined;
+    this.reactions.reset();
     gameState.startLevel(def.id);
     input.clearTransient();
 
     this.physics.world.gravity.y = TUNING.gravity;
+
+    // The stage's own soundtrack: village dawn, market bustle, river air,
+    // or evening mangroves. playMusic never overlaps two loops.
+    playMusic(
+      { '1-1': 'music-village', '1-2': 'music-bazaar', '1-3': 'music-river', '1-4': 'music-forest' }[def.id] ??
+        'music-village',
+    );
 
     const theme = resolveTheme(def.theme);
     createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE, def.id);
@@ -86,10 +115,23 @@ export class GameScene extends Phaser.Scene {
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
+      mishtis: this.physics.add.group({ allowGravity: false }),
     };
 
     this.level = new LevelManager(this, def);
     this.level.build();
+
+    // Mishti that was already earned never respawns — no reward duplication.
+    for (const child of [...this.groups.mishtis.getChildren()]) {
+      const mishti = child as Mishti;
+      if (save.hasSouvenir(mishti.souvenirId)) mishti.disableForever();
+    }
+    this.chaNpc = this.groups.npcs.getChildren().find(
+      (child) => (child as Npc).npcName === 'Cha Mama',
+    ) as Npc | undefined;
+    this.ferry = this.groups.platforms.getChildren().find(
+      (child) => child instanceof JowarFerry,
+    ) as JowarFerry | undefined;
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
     this.player = createPlayer(this, spawn.x, spawn.y);
@@ -111,11 +153,13 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.bindKeys();
+    this.bindReactionEvents();
 
     this.events.once('shutdown', () => {
       this.scene.stop(SCENES.HUD);
       this.tuning?.destroy();
       this.tuning = undefined;
+      bus.emit('action:context', { kind: 'none' });
     });
   }
 
@@ -136,8 +180,9 @@ export class GameScene extends Phaser.Scene {
     this.wasGrounded = grounded;
     this.player.update(time, delta);
     this.carryRiders();
+    this.updateActionContext();
 
-    if (this.player.y > this.level.heightPx + 120) this.killPlayer();
+    if (this.player.y > this.level.heightPx + 120) this.killPlayer(true);
   }
 
   /* ------------------------------------------------------------- setup */
@@ -164,12 +209,16 @@ export class GameScene extends Phaser.Scene {
       this.handleCoin(object as Coin);
     });
 
+    this.physics.add.overlap(this.player, this.groups.mishtis, (_p, object) => {
+      this.handleMishti(object as Mishti);
+    });
+
     this.physics.add.overlap(this.player, this.groups.enemies, (_p, object) => {
       this.handleEnemy(object as Enemy);
     });
 
     this.physics.add.overlap(this.player, this.groups.hazards, () => {
-      this.killPlayer();
+      this.killPlayer(false);
     });
 
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
@@ -191,7 +240,8 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ESC', () => this.pauseGame());
     this.input.keyboard?.on('keydown-P', () => this.pauseGame());
     this.input.keyboard?.on('keydown-M', () => {
-      bus.emit('toast', { text: toggleSound() ? 'Sound on' : 'Sound off' });
+      const on = toggleSound();
+      bus.emit('toast', { text: on ? t('hud.sound-on') : t('hud.sound-off') });
     });
     this.input.keyboard?.on('keydown-R', () => {
       if (this.phase === 'playing') this.scene.restart({ levelId: this.levelDef.id });
@@ -202,6 +252,28 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * Contextual reactions subscribe to real gameplay events: the missed ferry,
+   * the first crossing, perfect boarding, splash deaths, repeated failures.
+   * Cooldowns and no-repeat rules live in the ReactionEngine.
+   */
+  private bindReactionEvents(): void {
+    const off = [
+      bus.on('ferry:missed', () => this.reactions.handle('missed-ferry', this.time.now)),
+      bus.on('ferry:crossed', ({ first }) => {
+        if (first) this.reactions.handle('first-crossing', this.time.now);
+        else this.reactions.handle('pro-player', this.time.now);
+      }),
+      bus.on('ferry:boarded', ({ perfect }) => {
+        if (!perfect || this.perfectBonusGiven) return;
+        this.perfectBonusGiven = true;
+        gameState.addScore(25);
+        bus.emit('toast', { text: t('ferry.perfect') });
+      }),
+    ];
+    this.events.once('shutdown', () => off.forEach((fn) => fn()));
+  }
+
   /* ------------------------------------------------------- interaction */
 
   private handleCoin(coin: Coin): void {
@@ -209,6 +281,16 @@ export class GameScene extends Phaser.Scene {
     gameState.addCoin();
     cue('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
+    if (gameState.coins > 0 && gameState.coins % 10 === 0) {
+      this.reactions.handle('coin-milestone', this.time.now);
+    }
+  }
+
+  private handleMishti(mishti: Mishti): void {
+    if (this.phase !== 'playing' || !mishti.collect()) return;
+    this.burst(mishti.x, mishti.y, 0xf8e9cc, 10);
+    const levelSouvenirs = save.souvenirs.filter((id) => id.startsWith(this.levelDef.id)).length;
+    if (levelSouvenirs === 2) this.reactions.handle('mishti-milestone', this.time.now);
   }
 
   private handleEnemy(enemy: Enemy): void {
@@ -239,18 +321,32 @@ export class GameScene extends Phaser.Scene {
     if (player.body.velocity.y < -50 || !spring.canTrigger()) return;
     spring.trigger();
     player.springBounce();
+    sfx('sfx-spring');
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
+    this.reactions.handle('spring-tea', this.time.now);
   }
 
   /* ------------------------------------------------------------- state */
 
-  private killPlayer(): void {
+  private killPlayer(fellInWater = false): void {
     if (this.phase !== 'playing') return;
     const alive = gameState.loseLife();
     this.phase = alive ? 'respawning' : 'gameover';
 
     this.player.kill();
-    cue('hurt');
+    if (fellInWater) {
+      // The Rupsha is not a swimming pool: a funny, distinct splash cue.
+      sfx('sfx-splash');
+      this.reactions.handle('splash', this.time.now);
+      this.burst(this.player.x, this.level.heightPx - 40, 0x91b5b1, 14);
+    } else {
+      cue('hurt');
+    }
+    this.deathsThisLevel += 1;
+    if (this.deathsThisLevel >= 2) {
+      this.reactions.handle('repeated-death', this.time.now);
+    }
+    voice('voice-oops', 0.7);
     this.cameras.main.shake(140, 0.009);
 
     this.time.delayedCall(780, () => {
@@ -270,6 +366,7 @@ export class GameScene extends Phaser.Scene {
     if (this.phase !== 'playing') return;
     this.phase = 'complete';
     cue('complete');
+    voice('voice-complete', 0.7);
 
     this.player.body.setVelocity(0, 0);
     this.player.body.enable = false;
@@ -313,6 +410,47 @@ export class GameScene extends Phaser.Scene {
     input.clearTransient();
     this.scene.pause();
     this.scene.launch(SCENES.PAUSE, { levelId: this.levelDef.id });
+  }
+
+  /* -------------------------------------------------- contextual action */
+
+  /**
+   * One action button, two jobs: ringing for the ferry (near a dock) and
+   * taking a tea break with Cha Mama. The mobile HUD shows the button only
+   * when one of these applies; the keyboard intent is Down/S either way.
+   */
+  private updateActionContext(): void {
+    let next: 'none' | 'signal' | 'tea' = 'none';
+
+    if (this.ferry) {
+      const ferry = this.ferry;
+      const nearDock =
+        Math.abs(this.player.x - ferry.x) < 220 || Math.abs(this.player.x - (ferry.x + ferry.width)) < 40;
+      if (nearDock && Math.abs(this.player.y - ferry.y) < 140) next = 'signal';
+    }
+
+    if (next === 'none' && this.chaNpc) {
+      const dx = Math.abs(this.player.x - this.chaNpc.x);
+      const dy = Math.abs(this.player.y - this.chaNpc.y);
+      if (dx < 80 && dy < 80) next = 'tea';
+    }
+
+    if (next !== this.actionContext) {
+      this.actionContext = next;
+      bus.emit('action:context', { kind: next });
+    }
+
+    const actionDown = input.down;
+    if (actionDown && !this.actionWasDown && next === 'tea') this.openTeaBreak();
+    this.actionWasDown = actionDown;
+  }
+
+  /** The optional Cha Challenge: overlays the paused level, never loses it. */
+  private openTeaBreak(): void {
+    if (this.phase !== 'playing') return;
+    sfx('sfx-rickshaw-bell');
+    this.scene.pause();
+    this.scene.launch(SCENES.MINIGAME, { from: SCENES.GAME });
   }
 
   /* -------------------------------------------------------- platform ride */

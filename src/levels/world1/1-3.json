@@ -115,6 +115,18 @@
       "type": "coin",
       "x": 44,
       "y": 11
+    },
+    {
+      "type": "mishti",
+      "x": 9,
+      "y": 11,
+      "souvenirId": "1-3-a"
+    },
+    {
+      "type": "mishti",
+      "x": 28,
+      "y": 11,
+      "souvenirId": "1-3-b"
     }
   ]
 }

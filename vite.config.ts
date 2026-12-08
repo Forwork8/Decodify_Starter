@@ -3,11 +3,16 @@ import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  // Vercel injects VERCEL_GIT_COMMIT_SHA; locally we fall back to git.
+  const sha = env.VERCEL_GIT_COMMIT_SHA || 'dev';
 
   return {
     // Relative base keeps the build portable: Vercel, Netlify, GitHub Pages,
     // or even opening `dist/index.html` from disk all work.
     base: './',
+    define: {
+      __BUILD_SHA__: JSON.stringify(sha),
+    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

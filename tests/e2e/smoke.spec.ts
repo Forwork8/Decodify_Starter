@@ -64,7 +64,7 @@ test('boots, starts 1-1, and survives movement input', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page }) => {
+test('each goal unlocks the next stage and Enter advances through the full journey', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);
 
@@ -110,6 +110,19 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   );
 
   expect(await activeScenes(page)).toContain('Hud');
+  for (const nextId of ['1-3', '1-4']) {
+    await page.evaluate(() => {
+      const scene = (window as any).__DECODIFY__.scene.getScene('Game');
+      scene.player.body.reset(scene.level.goal.x, scene.level.goal.y - 30);
+    });
+    await page.waitForFunction(() => (window as any).__DECODIFY__.scene.isActive('Result'));
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(id => {
+      const manager = (window as any).__DECODIFY__.scene;
+      return manager.isActive('Game') && manager.getScene('Game').levelDef.id === id;
+    }, nextId);
+    await expect.poll(() => activeScenes(page)).toContain('Hud');
+  }
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

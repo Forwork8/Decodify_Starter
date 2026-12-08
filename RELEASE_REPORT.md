@@ -1,26 +1,21 @@
 # Decodify release audit
 
-The requirements below follow section 2 of the included official problem statement. Audited 8 December 2026 on the current working tree.
+Compared with the independent review baseline at `c74485e`. Build verification uses production Vite assets and local Chromium. The review’s 48/100 was a provisional static assessment.
 
-| Requirement | Status | Evidence or outstanding work |
+| Gate | Status | Evidence |
 | --- | --- | --- |
-| R1: identity | PASS | `npm run check` verifies Decodify in the title scene, browser tab, README heading and package name. |
-| R2: playable end to end | PASS | Production keyboard playtests completed every stage across separate runs. Fresh boot, sequential unlocks, pause, resume and restart also passed. |
-| R3: new or expanded levels | PASS | Both original stages validated and were completed through ordinary keyboard input, including all three Jowar crossings. |
-| R4: custom entity or mechanic | PASS | Jowar Ferry is registered; automated Chromium test boards, rides and observes the return. |
-| R5: polish and feedback | PASS | Visuals, HUD, sound, dialogue and progression feedback are present. |
-| R6: README | PASS | Levels, mechanics, controls, credits and offline AI behavior are documented. |
-| R7: repository, check and video | FAIL | `npm run check` passes, but the required 2–5 minute demo has not been recorded or submitted. The submission package includes the recording script, screenshots, and presentation. |
+| R1 · Identity | PASS | Decodify passes the official identity check. |
+| R2 · Playable build | PASS | Production preview, ordinary movement and ferry boarding, return, and progression checks passed. Keyboard runs reached every goal across separate sessions. |
+| R3 · New levels | PASS | Rupsha Crossing and Final Escape remain registered and include optional boardwalk collectibles. |
+| R4 · Original mechanic | PASS | The Jowar Ferry has boarding and warning states, rider transport, and a bank signal that accelerates its return. |
+| R5 · Polish | PASS | Illustrated location cards, village and bazaar scenery, dock lanterns, a ferry countdown, and a homecoming result. |
+| R6 · Documentation | PASS | README covers setup, credits, controls, scoring, and offline play. |
+| R7 · Check and submission | FAIL | The required repository check passed. Competition video and official submission are pending. |
 
-## Command evidence
+- `npm run check` exited 0 with four validated maps, passing TypeScript, 30 unit tests, and a production build. The existing large bundle warning remains.
+- The Chromium suite exited 0 with four tests on the release branch. Tests covered title and movement, Jowar boarding/carry/return, goal-based progression, and a fatal-hit collision that must prevent an unlock. This environment used installed Chromium and a temporary Playwright configuration.
+- The mobile Chromium check verified touch navigation from title to level select and canvas fit. Simultaneous touch inputs and a comprehensive pause/restart/death test at each ferry state remain untested.
+- Retry rewards roll back to the stage-entry totals while lives stay spent. Bests record stage earnings. Input blur clears queued jumps, NPC lines trigger on entering proximity, and newer HUD messages cancel older timers. Malformed saves are sanitized and tuning settings are bounded. The optional AI module remains disconnected.
+- GitHub exposed a successful Vercel check for the baseline. This environment’s proxy returned HTTP 403 at CONNECT for the public production host. A provider success status and a local production preview do not verify anonymous access to the live game.
 
-- `npm run check`: exit 0, identity and source secret checks passed, four level files valid with zero warnings, typecheck passed, 27 unit tests passed, production build passed. Vite warns about the large JavaScript bundle.
-- Production browser audit against `npm run preview` on port 4318: exit 0, fresh title/select, U, four grounded spawns, movement, jump, pause, resume, restart, sequential unlocks and final completion. That initial audit used a shortcut to trigger the goals. A follow-up production playtest reached all four goals through keyboard input across separate runs. No browser console errors in this run. Requests to the optional AI route were blocked; gameplay did not depend on them. This is not a test of AI integration.
-- `npx playwright test --config /tmp/decodify-playwright.config.mjs --workers=1`: exit 0, three Chromium tests passed. The temporary configuration uses system Chromium and a Vite lock override because Playwright's browser download was blocked and an old preview process left a stale lock.
-- `git diff --check`: exit 0. No tracked `.env.local` or `node_modules`; `.env.example` is intentionally tracked. The verifier scans source for common hardcoded keys; a pattern scan of tracked files found no matching private keys or common token forms. This is not a guarantee that all possible secrets are absent.
-
-## Level inspection and remaining work
-
-The 1-3 and 1-4 maps have rectangular 64-column rows, clear starts above solid ground, and one goal on the far solid bank. Their gaps are 10 tiles in 1-3 and 8 and 9 tiles in 1-4; registered ferries bridge the corresponding docks and return. Keyboard-driven browser automation verified a complete route through each new stage, including both ferry crossings in Final Escape. Exhaustive softlock coverage remains outside these checks.
-
-The optional AI client is unused by gameplay. Live AI and malformed responses have not been verified, and no runtime AI bonus is claimed. Record the required demo and submit through the event’s official process. Vercel access was unavailable. The README records the deployment settings.
+The [baseline captures](https://github.com/Forwork8/Decodify_Starter/tree/c74485e34e9d6043db6af268b319e774ce18685b/docs/screenshots) show the earlier build. The [updated captures](docs/screenshots) show all four stages, the ferry, the homecoming screen and mobile level select. See `SUBMISSION.md` for slide and video details.

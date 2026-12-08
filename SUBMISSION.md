@@ -6,7 +6,7 @@ Decodify follows a student hurrying toward the last ferry through a fictional la
 
 ## Original gameplay innovation
 
-The Jowar Ferry turns a moving platform into a timed crossing: gold indicates boarding, coral signals departure, and a label shows when it is crossing. It waits at both banks and returns, so a missed departure is recoverable. The original two river stages introduce and repeat the crossing.
+The Jowar Ferry turns a moving platform into a timed crossing. An on-boat countdown shows when to board, and coral signals departure. Press Down or S at the opposite bank to signal for an earlier return. Optional boardwalks trade extra jumps for coins. It waits at both banks and returns, so a missed departure is recoverable. The original two river stages introduce and repeat the crossing.
 
 ## Five slides
 
@@ -39,7 +39,7 @@ Vite builds a Phaser 3/TypeScript game. `src/levels/worlds.ts` registers JSON st
 ## Evidence and limits
 
 - **Implemented:** four registered stages; ferry wait, warning, travel and return; local NPC dialogue; mute control; procedural art; offline base game.
-- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 27 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Existing browser tests cover ferry boarding, riding and return. A separate keyboard-only production playtest completed each stage and rode the starter platform and all three Jowar crossings.
+- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 30 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Four Chromium tests cover ferry boarding, riding, return, and denial of completion after a fatal hit. A separate keyboard-only production playtest completed each stage and rode the starter platform and all three Jowar crossings.
 - **Untested:** an exhaustive softlock assessment and public Vercel verification. The optional AI client is not wired into gameplay; no live AI endpoint or malformed AI response has been tested. No runtime AI bonus is claimed.
 - **Planned:** deploy and verify the public Vercel build, record the demo, and submit. Nothing has been submitted or deployed.
 
@@ -53,6 +53,8 @@ npm run dev
 ```
 
 Open the Vite address printed by the command. Use A/D or arrows to move, Space/W/Z/Up to jump, Esc/P to pause, R to restart, M to mute and U on level select to unlock all stages. Run `npm run check` for the required validation. `npm run build` then `npm run preview` serves the production build locally. `npm run test:e2e` requires Playwright Chromium (`npx playwright install chromium`); this environment used system Chromium because the browser download was blocked.
+
+[Configured production address](https://decodify-starter.vercel.app/) · [Full screenshot set](docs/screenshots)
 
 ## Submission checklist
 

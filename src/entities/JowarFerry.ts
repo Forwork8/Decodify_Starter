@@ -24,7 +24,7 @@ export class JowarFerry extends MovingPlatform {
     const update = (_time: number, delta: number) => {
       elapsed += delta;
       let state = ferryPosition(elapsed, travel);
-      if (state.docked && state.remaining > WARNING_MS && scene.player?.body.blocked.down && input.down) {
+      if (state.docked && state.remaining > WARNING_MS && scene.player?.body?.blocked.down && input.down) {
         const waitingBank = state.returning ? x : x + distance;
         if (Math.abs(scene.player.x - waitingBank) < 100 && Math.abs(scene.player.y - y) < 60) {
           elapsed += state.remaining - WARNING_MS;

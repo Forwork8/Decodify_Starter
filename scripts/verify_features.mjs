@@ -77,13 +77,21 @@ const sampleSpeed = async (withShift) => {
 const walkSpeed = await sampleSpeed(false);
 const sprintSpeed = await sampleSpeed(true);
 
-// --- Double jump: press jump, sample mid-air, press again, sample. ---
+// --- Double jump: teleport to a flat spot, settle, then two timed presses. ---
 await waitForPlayer();
+// Ground level at spawn: tileToWorld(2,13) — put the player on flat ground
+// with zero velocity so the first press is a real grounded jump.
+await page.evaluate(() => {
+  const s = window.__DECODIFY__.scene.getScene('Game');
+  const spawn = s.level.tileToWorld(2, 13);
+  s.player.body.reset(spawn.x, spawn.y);
+});
+await page.waitForTimeout(600); // land + settle
 await page.keyboard.press('Space');
-await page.waitForTimeout(240);
+await page.waitForTimeout(200);
 const afterFirst = await probe();
 await page.keyboard.press('Space');
-await page.waitForTimeout(180);
+await page.waitForTimeout(160);
 const afterSecond = await probe();
 const doubleJumpWorked =
   afterFirst && afterSecond && afterSecond.y < afterFirst.y - 15;

@@ -1,8 +1,10 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify: The Last Ferry
 
 Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
 
 Four levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+
+![Decodify title screen captured from the production build](docs/screenshots/title.png)
 
 ## The Khulna Adventure / Shesh Feri
 
@@ -20,7 +22,7 @@ The four-stage flow, ferry entity registration, and reusable Arcade platform phy
 Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -139,4 +141,8 @@ Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) 
 
 ## Validation and remaining playtesting
 
-On this branch, `npm run check` passed level validation, TypeScript, 27 unit tests and the production build. The three Playwright smoke tests passed using the installed system Chromium via a temporary local configuration; they cover boot, first-level completion/unlock, and boarding, riding and returning on the Jowar Ferry. A production-preview browser audit verified fresh startup, all four settled spawns, the U shortcut, movement, jump, pause, resume, restart, sequential unlocks and the final result screen with no browser console errors. It triggered each goal using a teleport shortcut, so a continuous, unaided playthrough of every stage and a complete reachability and softlock assessment are still needed before submission. The production build reports a large-bundle warning. The optional AI client is not connected to gameplay or tested with a live service.
+On this branch, `npm run check` passed level validation, TypeScript, 27 unit tests and the production build. The three Playwright smoke tests passed using the installed system Chromium via a temporary local configuration; they cover boot, first-level completion/unlock, and boarding, riding and returning on the Jowar Ferry. A production-preview browser audit verified fresh startup, all four settled spawns, the U shortcut, movement, jump, pause, resume, restart, sequential unlocks and the final result screen with no browser console errors. A follow-up production playtest completed each stage using only keyboard input across separate runs. Exhaustive softlock coverage and public Vercel verification remain pending. The production build reports a large-bundle warning. The optional AI client is not connected to gameplay or tested with a live service.
+
+## Deploy the verified build on Vercel
+
+Import `Forwork8/Decodify_Starter` as a Git project. Select `main` as the production branch, keep the repository root, and use the Vite framework preset. Set Node.js to 22.x or 24.x, the install command to `npm ci`, the build command to `npm run build`, and the output directory to `dist`. No environment variables are required. After deployment, open the public address in a private browser window and verify the title and the first level before sharing it with judges.

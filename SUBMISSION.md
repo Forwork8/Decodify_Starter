@@ -16,7 +16,7 @@ The Jowar Ferry turns a moving platform into a timed crossing: gold indicates bo
 4. **Architecture — Small and data-driven.** Phaser 3, TypeScript, JSON levels, entity registry, Arcade physics, procedural art. *Capture:* ferry source and a level JSON in the editor.
 5. **Evidence — Verify before submission.** Show the passing check and state remaining playtesting. *Capture:* actual `npm run check` output; do not substitute a mock screenshot.
 
-Screenshot suggestions are a shot list; no slide deck or screenshots are claimed as delivered.
+Download the [five-slide presentation](docs/Decodify-Presentation.pptx). Production captures: [title](docs/screenshots/title.png), [level select](docs/screenshots/level-select.png), [ferry ride](docs/screenshots/jowar-crossing.png), and [final result](docs/screenshots/final-result.png).
 
 ## 2:45 demo narration and storyboard
 
@@ -30,7 +30,7 @@ Screenshot suggestions are a shot list; no slide deck or screenshots are claimed
 | 2:15–2:35 | Run `npm run check` | “The check validates levels, types, unit tests and the production build. The game has no runtime AI dependency.” |
 | 2:35–2:45 | Completion screen | “Thanks for playing Decodify. Ferry-o dhorsen, deadline-o dhorsen!” |
 
-Record these shots from the actual build after completing the remaining playthrough; the video is not yet recorded.
+Use the production build and record the route with the storyboard. The video remains to be recorded.
 
 ## Technical architecture
 
@@ -39,9 +39,9 @@ Vite builds a Phaser 3/TypeScript game. `src/levels/worlds.ts` registers JSON st
 ## Evidence and limits
 
 - **Implemented:** four registered stages; ferry wait, warning, travel and return; local NPC dialogue; mute control; procedural art; offline base game.
-- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 27 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Existing browser tests cover ferry boarding, riding and return.
-- **Untested:** a continuous unaided playthrough through every goal, and a complete physical reachability/softlock assessment. The optional AI client is not wired into gameplay; no live AI endpoint or malformed AI response has been tested. No runtime AI bonus is claimed.
-- **Planned:** finish the full playthrough, capture real screenshots, record the demo, and submit. Nothing has been submitted or deployed.
+- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 27 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Existing browser tests cover ferry boarding, riding and return. A separate keyboard-only production playtest completed each stage and rode the starter platform and all three Jowar crossings.
+- **Untested:** an exhaustive softlock assessment and public Vercel verification. The optional AI client is not wired into gameplay; no live AI endpoint or malformed AI response has been tested. No runtime AI bonus is claimed.
+- **Planned:** deploy and verify the public Vercel build, record the demo, and submit. Nothing has been submitted or deployed.
 
 ## Install, run and validate
 

@@ -2,8 +2,8 @@
  * The game's audio engine.
  *
  * All cues are locally generated OGG files (see scripts/generate_audio.py):
- * an original folk-inspired loop per stage plus a set of effects and
- * synthetic Bengali voice lines. Failure is never fatal — if audio is missing
+ * an original folk-inspired loop per stage, a set of effects, and natural
+ * neural Bengali voice lines. Failure is never fatal — if audio is missing
  * or the browser blocks it, gameplay continues in silence.
  *
  * Volumes and the mute flag persist in localStorage; the manager is unlocked
@@ -12,7 +12,8 @@
 
 import type Phaser from 'phaser';
 
-const PREFS_KEY = 'decodify.audio.v1';
+const PREFS_KEY = 'decodify.audio.v2';
+const LEGACY_PREFS_KEY = 'decodify.audio.v1';
 
 export type CueKind = 'coin' | 'jump' | 'hurt' | 'complete' | 'land' | 'ferry' | 'dock';
 
@@ -21,15 +22,41 @@ interface Prefs {
   master: number;
   music: number;
   sfx: number;
+  musicOn: boolean;
 }
 
-const DEFAULT_PREFS: Prefs = { muted: false, master: 0.9, music: 0.5, sfx: 0.85 };
+// Music sits well under the voice lines (which are the game's soul), and is
+// ducked further whenever a voice clip is speaking — see DUCK_FACTOR.
+const DEFAULT_PREFS: Prefs = {
+  muted: false,
+  master: 0.9,
+  music: 0.18,
+  sfx: 0.85,
+  musicOn: true,
+};
+
+function readLegacyMuted(): boolean | undefined {
+  try {
+    if (typeof window === 'undefined') return undefined;
+    const raw = window.localStorage.getItem(LEGACY_PREFS_KEY);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as Partial<Prefs>;
+    return typeof parsed.muted === 'boolean' ? parsed.muted : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function loadPrefs(): Prefs {
   try {
     if (typeof window === 'undefined') return { ...DEFAULT_PREFS };
     const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) return { ...DEFAULT_PREFS };
+    // v1 players keep their mute flag but get the new, lower music level
+    // (their old saved music volume predates voice ducking).
+    if (!raw) {
+      const muted = readLegacyMuted();
+      return muted === undefined ? { ...DEFAULT_PREFS } : { ...DEFAULT_PREFS, muted };
+    }
     const parsed = JSON.parse(raw) as Partial<Prefs>;
     const clamp = (v: unknown, fallback: number) =>
       typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1 ? v : fallback;
@@ -38,6 +65,7 @@ function loadPrefs(): Prefs {
       master: clamp(parsed.master, DEFAULT_PREFS.master),
       music: clamp(parsed.music, DEFAULT_PREFS.music),
       sfx: clamp(parsed.sfx, DEFAULT_PREFS.sfx),
+      musicOn: typeof parsed.musicOn === 'boolean' ? parsed.musicOn : DEFAULT_PREFS.musicOn,
     };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -60,7 +88,39 @@ type SoundManager = Pick<Phaser.Sound.BaseSoundManager, 'add' | 'get' | 'remove'
 
 let manager: SoundManager | undefined;
 let prefs: Prefs = loadPrefs();
-let currentMusic: { key: string; sound: { stop: () => void } } | undefined;
+type MusicSound = { stop: () => void; setVolume?: (v: number) => void };
+let currentMusic: { key: string; sound: MusicSound } | undefined;
+// The track the current scene wants, so toggling music back on can resume it.
+let wantedMusic: string | undefined;
+
+// While a voice line is speaking, the music dips to this fraction of its
+// level so the Bengali dialogue is always front and centre.
+const DUCK_FACTOR = 0.35;
+const DUCK_RESTORE_MS = 4500;
+let duckTimer: ReturnType<typeof setTimeout> | undefined;
+
+function musicVolume(): number {
+  return prefs.music * prefs.master;
+}
+
+function applyMusicVolume(ducked: boolean): void {
+  if (!currentMusic) return;
+  try {
+    currentMusic.sound.setVolume?.(musicVolume() * (ducked ? DUCK_FACTOR : 1));
+  } catch {
+    /* volume changes are best-effort */
+  }
+}
+
+function duckMusicForVoice(): void {
+  if (!currentMusic) return;
+  applyMusicVolume(true);
+  if (duckTimer) clearTimeout(duckTimer);
+  duckTimer = setTimeout(() => {
+    applyMusicVolume(false);
+    duckTimer = undefined;
+  }, DUCK_RESTORE_MS);
+}
 
 const lastPlayed = new Map<string, number>();
 const MIN_GAP_MS: Record<string, number> = {
@@ -104,13 +164,14 @@ export function sfx(key: string, volume = 1): void {
   }
 }
 
-/** A short synthetic Bengali voice line (subtitles are handled by the caller). */
+/** A natural Bengali voice line (subtitles are handled by the caller). */
 export function voice(key: string, volume = 1): void {
   if (!manager || prefs.muted) return;
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   if (!canPlay(key, now)) return;
   try {
     manager.play(key, { volume: 0.9 * prefs.sfx * prefs.master * volume });
+    duckMusicForVoice();
   } catch {
     /* optional */
   }
@@ -121,14 +182,15 @@ export function voice(key: string, volume = 1): void {
  * first, and requesting the same key again is a no-op (survives scene restarts).
  */
 export function playMusic(key: string): void {
-  if (!manager) return;
+  wantedMusic = key;
+  if (!manager || !prefs.musicOn) return;
   if (currentMusic?.key === key) return;
   stopMusic();
   try {
     const sound = manager.play(key, {
       loop: true,
-      volume: prefs.music * prefs.master,
-    }) as { stop: () => void } | undefined;
+      volume: musicVolume(),
+    }) as MusicSound | undefined;
     if (sound) currentMusic = { key, sound };
   } catch {
     /* music is optional */
@@ -177,6 +239,24 @@ export function toggleMute(): boolean {
 
 export function isMuted(): boolean {
   return prefs.muted;
+}
+
+/** Music-only switch: voices and effects keep playing either way. */
+export function toggleMusic(): boolean {
+  prefs.musicOn = !prefs.musicOn;
+  savePrefs(prefs);
+  if (!prefs.musicOn) {
+    if (duckTimer) clearTimeout(duckTimer);
+    duckTimer = undefined;
+    stopMusic();
+  } else if (wantedMusic) {
+    playMusic(wantedMusic);
+  }
+  return prefs.musicOn;
+}
+
+export function isMusicOn(): boolean {
+  return prefs.musicOn;
 }
 
 export function setVolumes(master = prefs.master, music = prefs.music, sfxVolume = prefs.sfx): void {

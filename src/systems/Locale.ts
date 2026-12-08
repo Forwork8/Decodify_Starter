@@ -28,10 +28,11 @@ export const STRINGS: Record<string, Entry> = {
   'title.play': { bn: 'খেলা শুরু', en: 'PLAY' },
   'title.levels': { bn: 'লেভেল', en: 'LEVELS' },
   'title.sound': { bn: 'শব্দ', en: 'SOUND' },
+  'title.music': { bn: 'মিউজিক', en: 'MUSIC' },
   'title.lang': { bn: 'বাংলা / EN', en: 'EN / বাংলা' },
   'title.controls': {
-    bn: 'A/D বা ← → চলা · SHIFT দৌড় · SPACE লাফ (ডাবল জাম্প আছে!) · ↓/S ফেরি ডাকা · ESC পজ',
-    en: 'A/D or ← → move · SHIFT sprint · SPACE jump (double!) · ↓/S call ferry · ESC pause',
+    bn: 'A/D বা ← → চলা · SHIFT দৌড় · SPACE লাফ (ডাবল জাম্প!) · ↓/S ফেরি ডাকা · N মিউজিক · ESC পজ',
+    en: 'A/D or ← → move · SHIFT sprint · SPACE jump (double!) · ↓/S call ferry · N music · ESC pause',
   },
   'title.reset': { bn: 'R দুবার: সেভ মুছবে', en: 'R twice: erase progress' },
   'title.advanced': { bn: 'উন্নত (~ টিউনিং)', en: 'Advanced (~ tuning)' },
@@ -69,6 +70,8 @@ export const STRINGS: Record<string, Entry> = {
   'hud.mishti': { bn: 'মিষ্টি', en: 'MISHTI' },
   'hud.sound-on': { bn: 'M শব্দ চালু', en: 'M sound on' },
   'hud.sound-off': { bn: 'M শব্দ বন্ধ', en: 'M muted' },
+  'hud.music-on': { bn: 'N মিউজিক চালু', en: 'N music on' },
+  'hud.music-off': { bn: 'N মিউজিক বন্ধ', en: 'N music muted' },
   'hud.ferry.board': { bn: 'ফেরি: ওঠো', en: 'FERRY: BOARD' },
   'hud.ferry.last': { bn: 'ফেরি: শেষ ডাক!', en: 'FERRY: LAST CALL' },
   'hud.ferry.cross': { bn: 'ফেরি: যাচ্ছে', en: 'FERRY: CROSSING' },
@@ -80,6 +83,7 @@ export const STRINGS: Record<string, Entry> = {
   'pause.restart': { bn: 'লেভেল আবার', en: 'Restart level' },
   'pause.quit': { bn: 'লেভেল তালিকা', en: 'Quit to level select' },
   'pause.sound': { bn: 'শব্দ চালু/বন্ধ (M)', en: 'Sound on/off (M)' },
+  'pause.music': { bn: 'মিউজিক চালু/বন্ধ (N)', en: 'Music on/off (N)' },
 
   // ---- results
   'result.complete': { bn: 'লেভেল শেষ!', en: 'LEVEL COMPLETE' },

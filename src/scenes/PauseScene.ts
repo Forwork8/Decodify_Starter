@@ -2,13 +2,14 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { Button } from '@/ui/Button';
 import { input } from '@/systems/InputManager';
-import { isMuted, toggleMute } from '@/core/audio';
+import { isMuted, toggleMute, isMusicOn, toggleMusic } from '@/core/audio';
 import { t } from '@/systems/Locale';
 
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
   private levelId = '1-1';
   private soundButton?: Button;
+  private musicButton?: Button;
 
   constructor() {
     super(SCENES.PAUSE);
@@ -48,9 +49,15 @@ export class PauseScene extends Phaser.Scene {
         this.soundButton?.setText(this.soundLabel());
       },
     });
+    this.musicButton = new Button(this, GAME.WIDTH / 2, 448, this.musicLabel(), {
+      onClick: () => {
+        toggleMusic();
+        this.musicButton?.setText(this.musicLabel());
+      },
+    });
 
     this.add
-      .text(GAME.WIDTH / 2, 452, 'ESC / P  resume      R  restart      Q  quit', {
+      .text(GAME.WIDTH / 2, 506, 'ESC / P  resume      R  restart      Q  quit      N  music', {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#c9d6e8',
@@ -66,10 +73,18 @@ export class PauseScene extends Phaser.Scene {
       toggleMute();
       this.soundButton?.setText(this.soundLabel());
     });
+    this.input.keyboard?.on('keydown-N', () => {
+      toggleMusic();
+      this.musicButton?.setText(this.musicLabel());
+    });
   }
 
   private soundLabel(): string {
     return `${t('pause.sound')}  ${isMuted() ? '✕' : '♪'}`;
+  }
+
+  private musicLabel(): string {
+    return `${t('pause.music')}  ${isMusicOn() ? '♪' : '✕'}`;
   }
 
   private resume(): void {

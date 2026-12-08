@@ -5,7 +5,7 @@ import { registerAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { ALL_AUDIO, ART, IMAGES, SHEETS } from '@/core/assets';
-import { initAudio, playMusic, sfx, toggleMute, isMuted } from '@/core/audio';
+import { initAudio, playMusic, sfx, toggleMute, isMuted, toggleMusic, isMusicOn } from '@/core/audio';
 import { PLAYER_SPEC } from '@/content/player';
 import { t, toggleLang } from '@/systems/Locale';
 import { save } from '@/systems/SaveManager';
@@ -120,6 +120,7 @@ export class TitleScene extends Phaser.Scene {
   private resetArmed = false;
   private footer!: Phaser.GameObjects.Text;
   private soundButton?: Button;
+  private musicButton?: Button;
 
   constructor() {
     super(SCENES.TITLE);
@@ -213,6 +214,16 @@ export class TitleScene extends Phaser.Scene {
       onClick: () => this.restartWithLanguage(),
     });
 
+    this.musicButton = new Button(this, 872, 100, this.musicLabel(), {
+      width: 118,
+      height: 34,
+      onClick: () => {
+        toggleMusic();
+        sfx('sfx-ui-click');
+        this.musicButton?.getLabel().setText(this.musicLabel());
+      },
+    });
+
     // Narrative hook over the water.
     this.add
       .text(cx, 476, t('title.hook'), {
@@ -249,6 +260,10 @@ export class TitleScene extends Phaser.Scene {
       toggleMute();
       this.soundButton?.getLabel().setText(this.soundLabel());
     });
+    this.input.keyboard?.on('keydown-N', () => {
+      toggleMusic();
+      this.musicButton?.getLabel().setText(this.musicLabel());
+    });
     this.input.keyboard?.on('keydown-ESC', () => this.toLevels());
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
 
@@ -257,6 +272,10 @@ export class TitleScene extends Phaser.Scene {
 
   private soundLabel(): string {
     return `${t('title.sound')}: ${isMuted() ? '✕' : '♪'}`;
+  }
+
+  private musicLabel(): string {
+    return `${t('title.music')}: ${isMusicOn() ? '♪' : '✕'}`;
   }
 
   private buildTag(): string {

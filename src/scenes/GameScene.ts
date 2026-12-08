@@ -5,7 +5,7 @@ import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
-import { cue, playMusic, sfx, voice } from '@/core/audio';
+import { cue, playMusic, sfx, voice, toggleMusic } from '@/core/audio';
 import { toggleSound } from '@/core/sound';
 import { createPlayer } from '@/content/player';
 import type { Coin } from '@/entities/Coin';
@@ -253,6 +253,10 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-M', () => {
       const on = toggleSound();
       bus.emit('toast', { text: on ? t('hud.sound-on') : t('hud.sound-off') });
+    });
+    this.input.keyboard?.on('keydown-N', () => {
+      const on = toggleMusic();
+      bus.emit('toast', { text: on ? t('hud.music-on') : t('hud.music-off') });
     });
     this.input.keyboard?.on('keydown-R', () => {
       if (this.phase === 'playing') this.scene.restart({ levelId: this.levelDef.id });

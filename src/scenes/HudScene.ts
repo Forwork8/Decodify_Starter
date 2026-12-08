@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
+import { soundEnabled } from '@/core/sound';
+import type { GameScene } from '@/scenes/GameScene';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { TouchControls } from '@/ui/TouchControls';
@@ -20,6 +22,8 @@ export class HudScene extends Phaser.Scene {
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
+  private progress!: Phaser.GameObjects.Rectangle;
+  private soundLabel!: Phaser.GameObjects.Text;
 
   constructor() {
     super(SCENES.HUD);
@@ -48,7 +52,7 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud);
 
     this.add
-      .text(GAME.WIDTH / 2, 16, level?.name ?? '', {
+      .text(GAME.WIDTH / 2, 12, level ? `${level.id}  /  ${level.name}` : '', {
         fontFamily: GAME.FONT,
         fontSize: '17px',
         color: '#ffffff',
@@ -87,6 +91,11 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud)
       .setAlpha(0);
 
+    this.add.rectangle(GAME.WIDTH / 2, 49, 174, 3, 0x537e82).setDepth(DEPTH.hud);
+    this.progress = this.add.rectangle(GAME.WIDTH / 2 - 87, 49, 0, 3, 0xe8b982).setOrigin(0, 0.5).setDepth(DEPTH.hud);
+    this.soundLabel = this.add.text(GAME.WIDTH - 155, 41, '', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#f8e9cc',
+    }).setOrigin(1, 0.5).setDepth(DEPTH.hud);
     this.refreshStats();
 
     this.unsubscribers.push(
@@ -110,6 +119,16 @@ export class HudScene extends Phaser.Scene {
       this.touch?.destroy();
       this.touch = undefined;
     });
+  }
+
+  override update(): void {
+    const game = this.scene.get(SCENES.GAME) as GameScene;
+    if (game?.player && game.level) {
+      const end = game.level.goal?.x ?? game.level.widthPx;
+      const start = (game.levelDef.playerStart.x + 0.5) * game.level.tileSize;
+      this.progress.width = 174 * Phaser.Math.Clamp((game.player.x - start) / Math.max(1, end - start), 0, 1);
+    }
+    this.soundLabel.setText(soundEnabled() ? 'M SOUND ON' : 'M MUTED');
   }
 
   private refreshStats(): void {

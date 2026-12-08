@@ -1,19 +1,63 @@
-# Decodify — submission materials
+# Decodify: The Khulna Adventure — Shesh Feri
 
-## Submission summary
-A student crosses a fictional Khulna-inspired landscape to catch the last ferry. Four stages lead from Village Run and Bazaar Rush to Rupsha Crossing and Final Escape. The new Jowar Ferry pauses at both docks, signals departure, carries riders across, and returns. Dialogue is offline and written locally.
+## Project summary
 
-## Five-slide presentation content
-1. **Concept:** Decodify: The Khulna Adventure — a short platform journey to the last ferry.
-2. **Place and play:** Village, bazaar and river crossings, with Banglish dialogue and a river-night palette. Move, jump, collect coins and avoid hazards.
-3. **Jowar Ferry:** Board during the gold wait, heed the coral warning, ride to the far bank; it returns if missed.
-4. **Engineering:** Phaser 3, TypeScript, data-driven levels and the existing arcade platform collision system. Show the validator, unit tests and build; AI is not required or integrated.
-5. **Result:** Four registered stages, with judge unlock on U. Participant: one developer assisted by AI. Demonstrate actual verified gameplay and report remaining limitations honestly.
+Decodify follows a student hurrying toward the last ferry through a fictional landscape inspired by Khulna. Four compact platforming stages travel from village paths and a bazaar to the Rupsha crossing and a final escape. Players jump hazards, collect coins, meet chatty locals, and time their boarding of the Jowar Ferry. The ferry waits at each dock, warns before departure, carries its passenger across, and returns for another attempt. Procedural river and mangrove scenery, a tea stall, Banglish dialogue, and synthesized sound cues give the journey a local character. The game runs entirely without an AI service or network connection.
 
-## 2:45 demo storyboard
-- 0:00–0:20 — Title, concept and controls.
-- 0:20–0:50 — Village and Bazaar, movement, hazards and local dialogue.
-- 0:50–1:35 — Rupsha: show waiting, departure warning, ride and return; show Final Escape.
-- 1:35–2:05 — Show the ferry class, registry and level JSON.
-- 2:05–2:30 — Run `npm run check`; show level validation, tests and build.
-- 2:30–2:45 — Recap and credits. Do not imply AI integration or footage exists before recording.
+## Original gameplay innovation
+
+The Jowar Ferry turns a moving platform into a timed crossing: gold indicates boarding, coral signals departure, and a label shows when it is crossing. It waits at both banks and returns, so a missed departure is recoverable. The original two river stages introduce and repeat the crossing.
+
+## Five slides
+
+1. **Concept — Catch the last ferry.** A short Khulna-inspired platform adventure. *Capture:* actual title screen.
+2. **Journey — Four stages.** Village Run, Bazaar Rush, Rupsha Crossing, Final Escape. *Capture:* level-select screen after pressing U.
+3. **Mechanic — Read the dock, board, ride.** The ferry waits, warns, crosses and returns. *Capture:* player on the ferry with its status visible.
+4. **Architecture — Small and data-driven.** Phaser 3, TypeScript, JSON levels, entity registry, Arcade physics, procedural art. *Capture:* ferry source and a level JSON in the editor.
+5. **Evidence — Verify before submission.** Show the passing check and state remaining playtesting. *Capture:* actual `npm run check` output; do not substitute a mock screenshot.
+
+Screenshot suggestions are a shot list; no slide deck or screenshots are claimed as delivered.
+
+## 2:45 demo narration and storyboard
+
+| Time | Show | Narration |
+| --- | --- | --- |
+| 0:00–0:20 | Title and level select | “This is Decodify: The Khulna Adventure. A student is trying to catch the last ferry.” |
+| 0:20–0:50 | Village Run and Bazaar Rush | “The journey begins on village paths and through the bazaar. Move, jump, collect coins and watch for hazards.” |
+| 0:50–1:30 | Rupsha Crossing; board and ride | “At the ghat, the Jowar Ferry waits for passengers. Gold means board; coral warns it is leaving. If you miss it, wait for its return.” |
+| 1:30–1:50 | Final Escape | “The final stage combines two crossings with familiar obstacles. The U shortcut lets judges inspect all four stages.” |
+| 1:50–2:15 | Ferry class, registry, JSON | “The ferry extends the starter platform, so it uses the same rider-carrying physics. Levels and entity placement are data-driven.” |
+| 2:15–2:35 | Run `npm run check` | “The check validates levels, types, unit tests and the production build. The game has no runtime AI dependency.” |
+| 2:35–2:45 | Completion screen | “Thanks for playing Decodify. Ferry-o dhorsen, deadline-o dhorsen!” |
+
+Record these shots from the actual build after completing the remaining playthrough; the video is not yet recorded.
+
+## Technical architecture
+
+Vite builds a Phaser 3/TypeScript game. `src/levels/worlds.ts` registers JSON stages; `LevelManager` builds maps and spawns registered entities. `JowarFerry` extends `MovingPlatform` and uses `GameScene` rider carrying. Phaser scenes handle title, game, HUD, pause and results; `SaveManager` stores unlocks and bests locally. Canvas-generated textures and Web Audio cues need no downloaded game assets.
+
+## Evidence and limits
+
+- **Implemented:** four registered stages; ferry wait, warning, travel and return; local NPC dialogue; mute control; procedural art; offline base game.
+- **Tested:** `npm run check` exits 0: four valid maps, typecheck, 27 unit tests and production build. A production browser audit checked fresh title, U, safe settled spawns, movement, jumping, pause/resume/restart, sequential unlocks and final result; goal checks used a teleport shortcut. Existing browser tests cover ferry boarding, riding and return.
+- **Untested:** a continuous unaided playthrough through every goal, and a complete physical reachability/softlock assessment. The optional AI client is not wired into gameplay; no live AI endpoint or malformed AI response has been tested. No runtime AI bonus is claimed.
+- **Planned:** finish the full playthrough, capture real screenshots, record the demo, and submit. Nothing has been submitted or deployed.
+
+## Install, run and validate
+
+Requires Node.js 22.12 or newer and npm. In the repository directory:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the Vite address printed by the command. Use A/D or arrows to move, Space/W/Z/Up to jump, Esc/P to pause, R to restart, M to mute and U on level select to unlock all stages. Run `npm run check` for the required validation. `npm run build` then `npm run preview` serves the production build locally. `npm run test:e2e` requires Playwright Chromium (`npx playwright install chromium`); this environment used system Chromium because the browser download was blocked.
+
+## Submission checklist
+
+- [ ] Play all four stages normally from a fresh save; verify both new routes, pause/restart and final completion.
+- [ ] Run `npm run check` on the exact final revision.
+- [ ] Capture the suggested real screenshots and record a 2–5 minute video showing gameplay and code.
+- [ ] Review README credits and offline AI disclosure; verify no credentials or `.env.local` are tracked.
+- [ ] Push the final reviewed branch to the participant fork and submit the repository and video through the event's official process.

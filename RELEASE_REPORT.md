@@ -1,26 +1,26 @@
-# Decodify release report
+# Decodify release audit
 
-## Implemented
+The requirements below follow section 2 of the included official problem statement. Audited 8 December 2026 on the current working tree.
 
-- R1: Decodify identity and package identifier retained.
-- R2–R3: Four registered stages, including two new crossing levels. Boot, selection, U unlock and each goal were exercised in a browser; uninterrupted end-to-end play through all levels remains to be verified manually.
-- R4: Jowar Ferry pauses at both docks, warns, crosses and returns. A keyboard-driven browser test boards and rides it.
-- R5: River palette, procedural ferry and mangrove art, Banglish NPC dialogue, completion message and synthesized sound effects (M toggles sound).
-- R6: README documents controls, setup, levels, credits and offline behavior. Presentation and demo content are in SUBMISSION.md.
-- R7: `npm run check` passes; see below. Demo video has not been recorded.
+| Requirement | Status | Evidence or outstanding work |
+| --- | --- | --- |
+| R1: identity | PASS | `npm run check` verifies Decodify in the title scene, browser tab, README heading and package name. |
+| R2: playable end to end | NOT TESTED | Fresh production preview, safe settled spawns, controls, pause/resume/restart, sequential unlocks and final result passed. Goals were triggered by moving the player to them; no complete normal playthrough or full softlock assessment has been completed. |
+| R3: new or expanded levels | NOT TESTED | Two new maps are registered and pass validation. Ferry boarding and riding in 1-3 passed; full physical reachability of every route remains unverified. |
+| R4: custom entity or mechanic | PASS | Jowar Ferry is registered; automated Chromium test boards, rides and observes the return. |
+| R5: polish and feedback | PASS | Visuals, HUD, sound, dialogue and progression feedback are present. |
+| R6: README | PASS | Levels, mechanics, controls, credits and offline AI behavior are documented. |
+| R7: repository, check and video | FAIL | `npm run check` passes, but the required 2–5 minute demo has not been recorded or submitted. The latest local changes also need to be pushed before remote submission. |
 
-## Verification
+## Command evidence
 
-- `npm run check`: exit 0. It ran level validation (four valid, zero warnings), typecheck, 27 unit tests and production build.
-- Playwright using system Chromium with a temporary configuration: exit 0, three tests passed. The standard browser download returned HTTP 403 because the environment blocked the download domain. An initial smoke run also encountered a stale Vite process lock; the successful run used the documented Vite `--bypass-lock` option in the temporary configuration.
-- Browser tests cover title, movement, starting stage 1, completion/unlock of stage 2, and boarding, riding and return of the ferry. A separate browser script opened each stage and triggered goals with a shortcut, so it does not prove physical reachability of all stages. The player also rode the ferry using ordinary keyboard input.
-- Vite reports a large JavaScript chunk warning. No runtime AI is integrated; live AI and malformed provider responses were not tested. Gameplay uses local hints and remains offline.
-- A continuous manual playthrough, full pause/restart checks, all-stage reachability, and final human review remain outstanding. No deployment, submission, slide export or recording has been performed.
+- `npm run check`: exit 0, identity and source secret checks passed, four level files valid with zero warnings, typecheck passed, 27 unit tests passed, production build passed. Vite warns about the large JavaScript bundle.
+- Production browser audit against `npm run preview` on port 4318: exit 0, fresh title/select, U, four grounded spawns, movement, jump, pause, resume, restart, sequential unlocks and final completion. All four goals were reached by teleporting, not by traversing the maps. No browser console errors in this run. Requests to the optional AI route were blocked; gameplay did not depend on them. This is not a test of AI integration.
+- `npx playwright test --config /tmp/decodify-playwright.config.mjs --workers=1`: exit 0, three Chromium tests passed. The temporary configuration uses system Chromium and a Vite lock override because Playwright's browser download was blocked and an old preview process left a stale lock.
+- `git diff --check`: exit 0. No tracked `.env.local` or `node_modules`; `.env.example` is intentionally tracked. The verifier scans source for common hardcoded keys; a pattern scan of tracked files found no matching private keys or common token forms. This is not a guarantee that all possible secrets are absent.
 
-## Launch and deliver
+## Level inspection and remaining work
 
-Use Node 22.12 or newer. From the repository, run `npm ci` then `npm run dev`; open the Vite address. Run `npm run check` before submission. Press U on level select to unlock every stage for judges. Review the game, record the demo using SUBMISSION.md, and submit the participant fork according to the event instructions.
+The 1-3 and 1-4 maps have rectangular 64-column rows, clear starts above solid ground, and one goal on the far solid bank. Their gaps are 10 tiles in 1-3 and 8 and 9 tiles in 1-4; registered ferries bridge the corresponding docks and return. Automated map validation does not establish that jumps, enemy encounters or every ferry transition are physically beatable. A full player-controlled run across all levels remains required before release.
 
-## Changes and history
-
-Core changes are in `src/levels/world1/1-1.json` through `1-4.json`, `src/levels/worlds.ts`, `src/content/index.ts`, `src/entities/JowarFerry.ts`, scene files, `src/config/theme.ts`, and `tests/unit/progression.test.ts`. Follow-up polish adds procedural ferry/background art, sound cues, a keyboard-driven ferry test, and documentation. See `git log` for the exact commit IDs and `git diff 0e229a9..HEAD --stat` for the complete changed-file list. The participant fork's upstream history was preserved; nothing was pushed.
+The optional AI client is unused by gameplay. Live AI and malformed responses have not been verified, and no runtime AI bonus is claimed. Complete the continuous playthrough, record the required demo, review the final files, push the final branch to the participant fork and submit through the event's official process. No deployment or submission has been made.

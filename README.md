@@ -43,7 +43,7 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Toggle sound | `M` |
 | Erase saved progress | `R` twice on the title screen |
 
-Touch devices get on-screen controls automatically. Short synthesized effects play for jumps, coins, damage and completion; press **M** to mute or unmute.
+Touch devices get on-screen controls automatically. Short synthesized effects play for jumps, landings, coins, damage and completion; press **M** to mute or unmute.
 
 ## Hackathon rules and judging
 
@@ -139,4 +139,4 @@ Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) 
 
 ## Validation and remaining playtesting
 
-On this branch, `npm run check` passed level validation, TypeScript, 27 unit tests and the production build. The three Playwright smoke tests passed using the installed system Chromium via a temporary local configuration; they cover boot, first-level completion/unlock, and boarding, riding and returning on the Jowar Ferry. Browser automation also opened all four stages and triggered their goals. Those goal checks used a shortcut, so a continuous, unaided playthrough of every stage is still needed before submission. The production build reports a large-bundle warning. The optional AI client is not connected to gameplay or tested with a live service.
+On this branch, `npm run check` passed level validation, TypeScript, 27 unit tests and the production build. The three Playwright smoke tests passed using the installed system Chromium via a temporary local configuration; they cover boot, first-level completion/unlock, and boarding, riding and returning on the Jowar Ferry. A production-preview browser audit verified fresh startup, all four settled spawns, the U shortcut, movement, jump, pause, resume, restart, sequential unlocks and the final result screen with no browser console errors. It triggered each goal using a teleport shortcut, so a continuous, unaided playthrough of every stage and a complete reachability and softlock assessment are still needed before submission. The production build reports a large-bundle warning. The optional AI client is not connected to gameplay or tested with a live service.

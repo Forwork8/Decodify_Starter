@@ -374,6 +374,12 @@ function drawHero(ctx: Ctx): void {
     rounded(ctx, ox + 16 + offB, footB, 6, 4, 2);
     ctx.fill();
 
+    // A dark satchel and strap give the student a recognizable silhouette.
+    ctx.fillStyle = '#244e55';
+    ctx.fillRect(ox + 4, 16 + bob, 6, 9);
+    ctx.fillStyle = '#f8e9cc';
+    ctx.fillRect(ox + 5, 18 + bob, 4, 1);
+
     // body
     ctx.fillStyle = body;
     rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
@@ -381,6 +387,10 @@ function drawHero(ctx: Ctx): void {
     ctx.fillStyle = bodyDark;
     rounded(ctx, ox + 8, 21 + bob, 16, 6, 5);
     ctx.fill();
+
+    ctx.fillStyle = '#533a2d';
+    ctx.fillRect(ox + 9, 5 + bob, 14, 4);
+    ctx.fillRect(ox + 7, 8 + bob, 4, 3);
 
     // scarf
     ctx.fillStyle = scarf;

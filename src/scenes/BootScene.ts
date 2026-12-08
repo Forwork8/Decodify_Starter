@@ -4,7 +4,7 @@ import { loadTuningOverrides } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { registerAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
-import { createGameTextures } from '@/core/textures';
+import { createGameTextures, TEX } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
 
@@ -81,18 +81,26 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
+    const theme = resolveTheme('dusk');
     createBackground(this, theme, GAME.WIDTH);
 
     const centerX = GAME.WIDTH / 2;
+    // A ferry-ticket masthead frames the title without covering the controls.
+    this.add.rectangle(centerX, 190, 640, 182, 0x102a38, 0.88).setStrokeStyle(2, 0xe8b982, 0.9);
+    this.add.text(centerX, 115, 'KHULNA  •  LAST FERRY SERVICE', {
+      fontFamily: GAME.MONO, fontSize: '13px', color: '#e8b982',
+    }).setOrigin(0.5);
+    this.add.image(150, 337, TEX.ferry).setScale(1.4).setAlpha(0.9);
+    this.add.text(150, 373, 'RUPSHA GHAT', { fontFamily: GAME.MONO, fontSize: '11px', color: '#f8e9cc' }).setOrigin(0.5);
+    this.add.text(795, 307, 'LAST\nFERRY', { fontFamily: GAME.MONO, fontSize: '18px', color: '#102a38', backgroundColor: '#e8b982', align: 'center', padding: { x: 12, y: 8 } }).setOrigin(0.5).setAngle(5);
 
     this.add
       .text(centerX, 150, 'DECODIFY', {
         fontFamily: GAME.FONT,
         fontSize: '72px',
         fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#1b2430',
+        color: '#f8e9cc',
+        stroke: '#102a38',
         strokeThickness: 10,
       })
       .setOrigin(0.5)
@@ -140,7 +148,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 28, 'Workshop build 0.1   ·   R resets saved progress', {
+      .text(centerX, GAME.HEIGHT - 28, 'R twice: erase saved progress   ·   M: sound in game', {
         fontFamily: GAME.MONO,
         fontSize: '12px',
         color: '#c9d6e8',
@@ -163,7 +171,7 @@ export class TitleScene extends Phaser.Scene {
       this.footer.setText('Press R again to erase saved progress').setColor('#ffb4b4');
       this.time.delayedCall(2500, () => {
         this.resetArmed = false;
-        this.footer.setText('Workshop build 0.1   ·   R resets saved progress').setColor('#c9d6e8');
+        this.footer.setText('R twice: erase saved progress   ·   M: sound in game').setColor('#c9d6e8');
       });
       return;
     }

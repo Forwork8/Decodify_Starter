@@ -49,6 +49,8 @@ export class GameScene extends Phaser.Scene {
 
   private finished = false;
   private dying = false;
+  private wasGrounded = false;
+  private wasFalling = false;
   private tuning?: TuningPanel;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
@@ -68,6 +70,8 @@ export class GameScene extends Phaser.Scene {
     this.levelDef = def;
     this.finished = false;
     this.dying = false;
+    this.wasGrounded = false;
+    this.wasFalling = false;
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     input.clearTransient();
@@ -75,7 +79,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     const theme = resolveTheme(def.theme);
-    createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE);
+    createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE, def.id);
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
@@ -125,6 +129,13 @@ export class GameScene extends Phaser.Scene {
 
     if (this.finished || this.dying) return;
 
+    const grounded = this.player.body.blocked.down;
+    if (grounded && !this.wasGrounded && this.wasFalling) {
+      this.burst(this.player.x, this.player.body.bottom, 0xe8b982, 3);
+      cue('land');
+    }
+    this.wasFalling = !grounded && this.player.body.velocity.y > 100;
+    this.wasGrounded = grounded;
     this.player.update(time, delta);
     this.carryRiders();
 
